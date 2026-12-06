@@ -1,0 +1,284 @@
+---
+title: "Q1 data preparation: monthly ICE detention summaries"
+output: html_document
+---
+prepare packages
+```{r, eval = FALSE}
+install.packages(c("tidyverse", "arrow", "janitor", "plotly", "shiny", "bslib", "rsconnect"))
+```
+
+
+This file reads the raw DDP data once and saves five small summary tables to `data_processed/`.
+The Shiny app (`app/app.R`) only reads these small tables, so it opens quickly.
+
+Run this file again only if the raw data or the cleaning rules change.
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+
+library(tidyverse)
+library(arrow)
+library(readxl)
+```
+
+## Settings
+
+Paths are relative to this file, which sits in `code/`.
+
+```{r}
+raw_dir <- "../data"
+out_dir <- "../data_processed"
+
+first_month <- as.Date("2022-10-01")   # study window: Oct 2022 ...
+last_month  <- as.Date("2026-07-01")   # ... to Jul 2026 (Aug 2026 is incomplete)
+
+study_months <- seq(first_month, last_month, by = "month")
+
+# English month labels that do not depend on the computer's language setting
+month_label <- function(m) paste(month.abb[month(m)], year(m))
+```
+
+## Read raw data
+
+```{r}
+# Stints: one row per person per facility (used for the facility map)
+stints <- read_parquet(
+  file.path(raw_dir, "detention-stints-latest.parquet"),
+  col_select = c(stint_ID, detention_facility_code,
+                 book_in_date_time, book_out_date_time, duplicate_drop_row)
+) |>
+  filter(!coalesce(duplicate_drop_row, FALSE))   # drop rows DDP flags as duplicates
+
+# Stays: one row per continuous detention, so each person-detention counts once
+stays <- read_parquet(
+  file.path(raw_dir, "detention-stays-latest.parquet"),
+  col_select = c(stay_ID, stay_book_in_date_time, gender, conviction,
+                 citizenship_country, age_at_stay_book_in_approximate)
+)
+
+facilities <- read_parquet(file.path(raw_dir, "facilities-latest.parquet")) |>
+  select(detention_facility_code, name, city, state, latitude, longitude)
+
+# Last date in the data: people with no book-out date are counted as detained up to this date
+data_cutoff <- max(stints$book_in_date_time, na.rm = TRUE)
+data_cutoff
+```
+
+## Table 1: facility x month (map)
+
+**Average daily population (ADP)** = person-days spent in a facility during the month / days in the month,
+i.e. how many people the facility held on an average day.
+
+Each stint is split into the months it overlaps, and the days inside each month are added up.
+September 2022 is included only so that October 2022 has a previous month to compare with.
+
+```{r}
+win_start <- as.POSIXct(first_month %m-% months(1), tz = "UTC")   # Sep 1, 2022
+win_end   <- as.POSIXct(last_month  %m+% months(1), tz = "UTC")   # Aug 1, 2026 (not included)
+
+stint_months <- stints |>
+  mutate(
+    book_out = coalesce(book_out_date_time, data_cutoff),          # still detained -> up to cutoff
+    t0 = pmax(book_in_date_time, win_start),                       # clip to the window
+    t1 = pmin(book_out, win_end)
+  ) |>
+  filter(t1 > t0) |>
+  mutate(
+    m_first  = floor_date(as.Date(t0), "month"),
+    m_last   = floor_date(as.Date(t1 - 1), "month"),               # -1 second: a stay ending at midnight on the 1st does not count for that month
+    n_months = (year(m_last) - year(m_first)) * 12 + month(m_last) - month(m_first) + 1
+  ) |>
+  select(detention_facility_code, t0, t1, m_first, n_months) |>
+  uncount(n_months, .id = "k") |>                                  # one row per stint per month
+  mutate(
+    month = m_first %m+% months(k - 1),
+    days  = as.numeric(difftime(pmin(t1, as.POSIXct(month %m+% months(1), tz = "UTC")),
+                                pmax(t0, as.POSIXct(month, tz = "UTC")),
+                                units = "days"))
+  )
+
+facility_adp <- stint_months |>
+  group_by(detention_facility_code, month) |>
+  summarise(person_days = sum(days), .groups = "drop") |>
+  complete(detention_facility_code,
+           month = seq(first_month %m-% months(1), last_month, by = "month"),
+           fill = list(person_days = 0)) |>
+  mutate(adp = person_days / days_in_month(month))
+```
+
+Month-over-month change. Arrow rule: ▲ if ADP rose more than 10%, ▼ if it fell more than 10%, — otherwise.
+No comparison when the previous month's ADP was under 5.
+
+```{r}
+facility_month <- facility_adp |>
+  arrange(detention_facility_code, month) |>
+  group_by(detention_facility_code) |>
+  mutate(adp_prev = lag(adp)) |>
+  ungroup() |>
+  filter(month >= first_month) |>
+  mutate(
+    pct_change = if_else(adp_prev >= 5, (adp - adp_prev) / adp_prev * 100, NA_real_),
+    trend = case_when(
+      is.na(pct_change) ~ "n/a (too small to compare)",
+      pct_change >  10  ~ sprintf("▲ +%.0f%%", pct_change),
+      pct_change < -10  ~ sprintf("▼ %.0f%%",  pct_change),
+      TRUE              ~ sprintf("— %+.0f%%", pct_change)
+    )
+  ) |>
+  inner_join(facilities, by = "detention_facility_code") |>
+  filter(!is.na(latitude), adp >= 0.5) |>                          # map: facilities with coordinates and people that month
+  mutate(
+    month_label = month_label(month),
+    prev_label  = month_label(month %m-% months(1)),
+    city        = str_to_title(city),
+    marker_size = 4 + 36 * sqrt(adp / max(adp))                     # same size scale for every month
+  ) |>
+  select(month, month_label, prev_label, detention_facility_code, name, city, state,
+         latitude, longitude, adp, adp_prev, pct_change, trend, marker_size)
+
+# National total ADP (all facilities, including the few without coordinates)
+national_adp <- facility_adp |>
+  filter(month >= first_month) |>
+  group_by(month) |>
+  summarise(total_adp = sum(adp), .groups = "drop")
+```
+
+## Table 2: national x month (line charts)
+
+Uses stays, grouped by the month the person was booked in.
+
+```{r}
+stays_m <- stays |>
+  mutate(month = floor_date(as.Date(stay_book_in_date_time), "month")) |>
+  filter(month >= first_month, month <= last_month)
+
+national_month <- stays_m |>
+  group_by(month) |>
+  summarise(
+    book_ins = n(),
+    mean_age = mean(age_at_stay_book_in_approximate, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  left_join(national_adp, by = "month") |>
+  mutate(month_label = month_label(month))
+```
+
+## Table 3: sex and criminal record by month (bar charts)
+
+Shares are within each month; `n` is kept for the bar labels.
+People with sex recorded as "Unknown" (about 0.03%) are left out of the sex bar.
+
+```{r}
+sex_month <- stays_m |>
+  filter(gender %in% c("Male", "Female")) |>
+  count(month, category = gender) |>
+  mutate(variable = "Sex")
+
+conviction_month <- stays_m |>
+  mutate(category = recode(conviction,
+                           "None"             = "No conviction",
+                           "Nonviolent crime" = "Nonviolent conviction",
+                           "Violent crime"    = "Violent conviction")) |>
+  count(month, category) |>
+  mutate(variable = "Criminal record")
+
+composition_month <- bind_rows(sex_month, conviction_month) |>
+  group_by(month, variable) |>
+  mutate(pct = n / sum(n) * 100) |>
+  ungroup() |>
+  mutate(
+    category = factor(category, levels = c("Male", "Female", "No conviction",
+                                           "Nonviolent conviction", "Violent conviction")),
+    month_label = month_label(month)
+  )
+```
+
+## Table 4: citizenship by month (pie chart)
+
+The top 10 countries are chosen once over the whole study period, so the slices stay the same every month.
+
+```{r}
+top10 <- stays_m |>
+  count(citizenship_country, sort = TRUE) |>
+  slice_head(n = 10) |>
+  pull(citizenship_country)
+
+country_month <- stays_m |>
+  mutate(country = if_else(citizenship_country %in% top10,
+                           str_to_title(citizenship_country), "Other")) |>
+  count(month, country) |>
+  group_by(month) |>
+  mutate(pct = n / sum(n) * 100) |>
+  ungroup() |>
+  mutate(
+    country = factor(country, levels = c(str_to_title(top10), "Other")),
+    month_label = month_label(month)
+  )
+
+levels(country_month$country)
+```
+
+## Table 5: state party by month (map background)
+
+From `Election Results.xlsx`: one sheet per election, no header row; column 1 = state, column 2 = D or R.
+Each month uses the most recent election held before that month started:
+
+* Oct–Nov 2022: 2020 presidential election
+* Dec 2022 – Nov 2024: 2022 U.S. House vote (statewide total)
+* Dec 2024 – Jul 2026: 2024 presidential election
+
+```{r}
+election_file <- file.path(raw_dir, "Election Results.xlsx")
+
+read_party <- function(sheet) {
+  read_excel(election_file, sheet = sheet, col_names = FALSE) |>
+    select(1:2) |>
+    set_names(c("state", "party")) |>
+    mutate(election = as.integer(sheet))
+}
+
+state_party <- map(c("2020", "2022", "2024"), read_party) |>
+  bind_rows()
+
+count(state_party, election, party)   # check: 51 rows per election (50 states + DC)
+
+state_party_month <- tibble(month = study_months) |>
+  mutate(election = case_when(
+    month < as.Date("2022-12-01") ~ 2020L,
+    month < as.Date("2024-12-01") ~ 2022L,
+    TRUE                          ~ 2024L
+  )) |>
+  left_join(state_party, by = "election", relationship = "many-to-many") |>
+  mutate(
+    election_label = if_else(election == 2022L,
+                             "2022 U.S. House vote",
+                             paste(election, "presidential election")),
+    month_label = month_label(month)
+  )
+```
+
+## Save
+
+```{r}
+write_rds(facility_month,    file.path(out_dir, "q1_facility_month.rds"))
+write_rds(national_month,    file.path(out_dir, "q1_national_month.rds"))
+write_rds(composition_month, file.path(out_dir, "q1_composition_month.rds"))
+write_rds(country_month,     file.path(out_dir, "q1_country_month.rds"))
+write_rds(state_party_month, file.path(out_dir, "q1_state_party_month.rds"))
+```
+
+## Quick checks
+
+```{r}
+tibble(
+  table = c("facility_month", "national_month", "composition_month",
+            "country_month", "state_party_month"),
+  rows  = c(nrow(facility_month), nrow(national_month), nrow(composition_month),
+            nrow(country_month), nrow(state_party_month))
+)
+
+# Should have 46 months, Oct 2022 to Jul 2026
+national_month |>
+  slice(c(1:3, (n() - 2):n())) |>
+  mutate(across(c(mean_age, total_adp), \(x) round(x, 1)))
+```

@@ -1,0 +1,13 @@
+name: detainmenttrend
+title: detainmenttrend
+username: wil-cao
+account: wil-cao
+server: shinyapps.io
+hostUrl: https://api.shinyapps.io/v1
+appId: 18591950
+appGuid:
+bundleId: 12906762
+url: https://wil-cao.shinyapps.io/detainmenttrend/
+version: 1
+asMultiple: FALSE
+asStatic: FALSE
