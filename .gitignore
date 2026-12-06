@@ -2,7 +2,8 @@
 .Rhistory
 .RData
 .Ruserdata
-part1_graphs/data/
+part1_graphs/data/*
+!part1_graphs/data/Election Results.xlsx
 .Rproj.user
 .Rhistory
 .RData
