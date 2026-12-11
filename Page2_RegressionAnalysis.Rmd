@@ -1,0 +1,201 @@
+---
+title: "Page2_RegressionAnalysis"
+author: "Athena Li (al4922), Qixuan Cao (qc2385), Diego Antonio Quintana Licona (daq2107) Sania Sheifuddin (sm5975), Nina Knitowski (nck2132)"
+date: "2026-12-04"
+output: github_document
+---
+
+# Loading our libraries:
+
+```{r libraries}
+
+library(tidyverse)
+library(modelr)
+library(knitr)
+library(lubridate)
+
+```
+
+##Loading and cleaning the data
+
+```{r}
+
+# Loading the ICE detention data:
+detention_data =
+  read_csv("./FinalProject_Data/detention_stays_half.csv") %>% 
+  janitor::clean_names()
+
+
+# Loading the ICE misconduct data:
+misconduct_data =
+  read_csv("./FinalProject_Data/ICE Misconduct.csv") %>% 
+  janitor::clean_names()
+
+
+# Examining our data frames:
+head(detention_data, 5)
+head(misconduct_data, 5)
+
+# Looking at variable names:
+names(detention_data)
+names(misconduct_data)
+
+
+```
+
+## Regression Data Frame
+
+```{r regression}
+
+# Keeping the potential variables of interest for the regression analysis:
+
+detention_regression_df =
+  detention_data %>% 
+  select(
+    detention_days,
+    age,
+    gender,
+    race,
+    citizenship_country,
+    book_in_criminality,
+    book_in_aor,
+    detention_facility_first,
+    year,
+    month,
+    book_in,
+    book_out
+  )
+
+# Looking at data:
+glimpse(detention_regression_df)
+
+# Checking for missing data (we kind of did this for HW6):
+
+# Checking the number and percentage of missing observations
+# across our variables of interest:
+
+detention_missing =
+  detention_regression_df %>% 
+  summarize(
+    across(everything(), \(x) sum(is.na(x))) # This to count the number of missing values
+  ) %>% 
+  pivot_longer(
+    everything(),
+    names_to = "variable",
+    values_to = "n_missing"
+  ) %>% 
+  mutate(
+    pct_missing = round(n_missing / nrow(detention_regression_df)*100, 2)
+  ) %>% 
+  arrange(desc(pct_missing))
+
+# Looking at it in table form:
+
+detention_missing %>% 
+  knitr::kable()
+
+```
+
+Okay not much missingness, great!
+
+
+## Filtering for the regression:
+
+```{r}
+
+detention_regression_cleaned =
+  detention_regression_df %>% 
+
+  # Restricting our analysis to the four major admission years:
+  filter(year %in% 2022:2026) %>% 
+
+  # Restricting this initial analysis to completed detention stays:
+  filter(
+    !is.na(book_out),
+    !is.na(detention_days),
+    detention_days >= 0
+  ) %>% 
+
+  mutate(
+    # Creating the binary outcome for 'prolonged' detention:
+    prolonged_detention = as.numeric(detention_days >= 90), #happy to modify to other number of days
+
+    # Creating a log-transformed detention duration variable for logistic regression:
+    log_detention_days = log(detention_days + 1),
+
+    # Relabeling criminality categories:
+    criminality = case_match(
+      book_in_criminality,
+      "1 Convicted Criminal" ~ "Convicted Criminal",
+      "2 Pending Criminal Charges" ~ "Pending Charges",
+      "3 Other Immigration Violator" ~ "Other Immigration Violator"
+    ),
+
+    # Converting categorical variables into factors:
+    criminality = fct_relevel(
+      criminality, "Other Immigration Violator"
+    ),
+    gender = fct_relevel(gender, "Male"),
+    race = fct_infreq(race),
+    book_in_aor = fct_infreq(book_in_aor) ##### need to check this
+  )
+
+# Examining our cleaned data:
+
+head(detention_regression_cleaned, 5)
+
+
+```
+
+## Doing a bit of EDA
+
+```{r}
+
+# Exploring detention duration according to criminality:
+
+detention_eda =
+  detention_regression_cleaned %>% 
+  group_by(criminality) %>% 
+  summarize(
+    n_obs = n(),
+    mean_days = mean(detention_days),
+    median_days = median(detention_days),
+    sd_days = sd(detention_days),
+    prolonged_pct = mean(prolonged_detention)*100
+  )
+detention_eda %>% 
+  knitr::kable(digits = 2)
+
+# A little EDA plot. Let's first look at the log of the detention days against criminality:
+
+detention_regression_cleaned %>% 
+  ggplot(aes(x = criminality, y = log_detention_days, fill = criminality)) +
+  geom_boxplot() +
+  coord_flip() +
+  theme_minimal() +
+  theme(legend.position = "none",
+        plot.title = element_text(hjust = 0.5)) +
+  labs(title = "Detention Duration by Criminality Classification",
+       x = "Criminality Classification at Admission",
+       y = "Log-Transformed Detention Duration")
+
+
+```
+
+```{r}
+
+
+
+detention_regression =
+  glm(
+    prolonged_detention ~ age + gender + race +
+      criminality + book_in_aor + year,
+    data = detention_model_df,
+    family = binomial()
+  )
+
+```
+
+
+
+

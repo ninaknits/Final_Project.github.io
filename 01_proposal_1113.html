@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+
+<meta name="author" content="Athena Li (al4922), Qixuan Cao (qc2385), Diego Antonio Quintana Licona (daq2107) Sania Sheifuddin (sm5975), Nina Knitowski (nck2132)" />
+
+<meta name="date" content="2026-11-13" />
+
+<title>ICE ICE Baby: The Analysis of ICE Misconduct from 2016 and Beyond</title>
+
+<script src="site_libs/header-attrs-2.32/header-attrs.js"></script>
+<script src="site_libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link href="site_libs/bootstrap-3.3.5/css/flatly.min.css" rel="stylesheet" />
+<script src="site_libs/bootstrap-3.3.5/js/bootstrap.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/html5shiv.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/respond.min.js"></script>
+<style>h1 {font-size: 34px;}
+       h1.title {font-size: 38px;}
+       h2 {font-size: 30px;}
+       h3 {font-size: 24px;}
+       h4 {font-size: 18px;}
+       h5 {font-size: 16px;}
+       h6 {font-size: 12px;}
+       code {color: inherit; background-color: rgba(0, 0, 0, 0.04);}
+       pre:not([class]) { background-color: white }</style>
+<script src="site_libs/navigation-1.1/tabsets.js"></script>
+<link href="site_libs/highlightjs-9.12.0/default.css" rel="stylesheet" />
+<script src="site_libs/highlightjs-9.12.0/highlight.js"></script>
+<link href="site_libs/font-awesome-6.5.2/css/all.min.css" rel="stylesheet" />
+<link href="site_libs/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet" />
+
+<style type="text/css">
+  code{white-space: pre-wrap;}
+  span.smallcaps{font-variant: small-caps;}
+  span.underline{text-decoration: underline;}
+  div.column{display: inline-block; vertical-align: top; width: 50%;}
+  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+  ul.task-list{list-style: none;}
+    </style>
+
+<style type="text/css">code{white-space: pre;}</style>
+<script type="text/javascript">
+if (window.hljs) {
+  hljs.configure({languages: []});
+  hljs.initHighlightingOnLoad();
+  if (document.readyState && document.readyState === "complete") {
+    window.setTimeout(function() { hljs.initHighlighting(); }, 0);
+  }
+}
+</script>
+
+
+
+
+
+
+
+
+
+<style type = "text/css">
+.main-container {
+  max-width: 940px;
+  margin-left: auto;
+  margin-right: auto;
+}
+img {
+  max-width:100%;
+}
+.tabbed-pane {
+  padding-top: 12px;
+}
+.html-widget {
+  margin-bottom: 20px;
+}
+button.code-folding-btn:focus {
+  outline: none;
+}
+summary {
+  display: list-item;
+}
+details > summary > p:only-child {
+  display: inline;
+}
+pre code {
+  padding: 0;
+}
+</style>
+
+
+<style type="text/css">
+.dropdown-submenu {
+  position: relative;
+}
+.dropdown-submenu>.dropdown-menu {
+  top: 0;
+  left: 100%;
+  margin-top: -6px;
+  margin-left: -1px;
+  border-radius: 0 6px 6px 6px;
+}
+.dropdown-submenu:hover>.dropdown-menu {
+  display: block;
+}
+.dropdown-submenu>a:after {
+  display: block;
+  content: " ";
+  float: right;
+  width: 0;
+  height: 0;
+  border-color: transparent;
+  border-style: solid;
+  border-width: 5px 0 5px 5px;
+  border-left-color: #cccccc;
+  margin-top: 5px;
+  margin-right: -10px;
+}
+.dropdown-submenu:hover>a:after {
+  border-left-color: #adb5bd;
+}
+.dropdown-submenu.pull-left {
+  float: none;
+}
+.dropdown-submenu.pull-left>.dropdown-menu {
+  left: -100%;
+  margin-left: 10px;
+  border-radius: 6px 0 6px 6px;
+}
+</style>
+
+<script type="text/javascript">
+// manage active state of menu based on current page
+$(document).ready(function () {
+  // active menu anchor
+  href = window.location.pathname
+  href = href.substr(href.lastIndexOf('/') + 1)
+  if (href === "")
+    href = "index.html";
+  var menuAnchor = $('a[href="' + href + '"]');
+
+  // mark the anchor link active (and if it's in a dropdown, also mark that active)
+  var dropdown = menuAnchor.closest('li.dropdown');
+  if (window.bootstrap) { // Bootstrap 4+
+    menuAnchor.addClass('active');
+    dropdown.find('> .dropdown-toggle').addClass('active');
+  } else { // Bootstrap 3
+    menuAnchor.parent().addClass('active');
+    dropdown.addClass('active');
+  }
+
+  // Navbar adjustments
+  var navHeight = $(".navbar").first().height() + 15;
+  var style = document.createElement('style');
+  var pt = "padding-top: " + navHeight + "px; ";
+  var mt = "margin-top: -" + navHeight + "px; ";
+  var css = "";
+  // offset scroll position for anchor links (for fixed navbar)
+  for (var i = 1; i <= 6; i++) {
+    css += ".section h" + i + "{ " + pt + mt + "}\n";
+  }
+  style.innerHTML = "body {" + pt + "padding-bottom: 40px; }\n" + css;
+  document.head.appendChild(style);
+});
+</script>
+
+<!-- tabsets -->
+
+<style type="text/css">
+.tabset-dropdown > .nav-tabs {
+  display: inline-table;
+  max-height: 500px;
+  min-height: 44px;
+  overflow-y: auto;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.tabset-dropdown > .nav-tabs > li.active:before, .tabset-dropdown > .nav-tabs.nav-tabs-open:before {
+  content: "\e259";
+  font-family: 'Glyphicons Halflings';
+  display: inline-block;
+  padding: 10px;
+  border-right: 1px solid #ddd;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li.active:before {
+  content: "\e258";
+  font-family: 'Glyphicons Halflings';
+  border: none;
+}
+
+.tabset-dropdown > .nav-tabs > li.active {
+  display: block;
+}
+
+.tabset-dropdown > .nav-tabs > li > a,
+.tabset-dropdown > .nav-tabs > li > a:focus,
+.tabset-dropdown > .nav-tabs > li > a:hover {
+  border: none;
+  display: inline-block;
+  border-radius: 4px;
+  background-color: transparent;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li {
+  display: block;
+  float: none;
+}
+
+.tabset-dropdown > .nav-tabs > li {
+  display: none;
+}
+</style>
+
+<!-- code folding -->
+
+
+
+
+</head>
+
+<body>
+
+
+<div class="container-fluid main-container">
+
+
+
+
+<div class="navbar navbar-default  navbar-fixed-top" role="navigation">
+  <div class="container">
+    <div class="navbar-header">
+      <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-bs-toggle="collapse" data-target="#navbar" data-bs-target="#navbar">
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+      </button>
+      <a class="navbar-brand" href="index.html">Home</a>
+    </div>
+    <div id="navbar" class="navbar-collapse collapse">
+      <ul class="nav navbar-nav">
+        
+      </ul>
+      <ul class="nav navbar-nav navbar-right">
+        <li>
+  <a href="http://github.com/ninaknits/">
+    <span class="fa fa-github fa-lg"></span>
+     
+  </a>
+</li>
+      </ul>
+    </div><!--/.nav-collapse -->
+  </div><!--/.container -->
+</div><!--/.navbar -->
+
+<div id="header">
+
+
+
+<h1 class="title toc-ignore">ICE ICE Baby: The Analysis of ICE
+Misconduct from 2016 and Beyond</h1>
+<h4 class="author">Athena Li (al4922), Qixuan Cao (qc2385), Diego
+Antonio Quintana Licona (daq2107) Sania Sheifuddin (sm5975), Nina
+Knitowski (nck2132)</h4>
+<h4 class="date">2026-11-13</h4>
+
+</div>
+
+
+<div id="group-members" class="section level2">
+<h2>Group Members</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Name</th>
+<th>UNI</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Athena Li</td>
+<td>al4922</td>
+</tr>
+<tr class="even">
+<td>Qixuan Cao</td>
+<td>qc2385</td>
+</tr>
+<tr class="odd">
+<td>Diego Antonio Quintana Licona</td>
+<td>daq2107</td>
+</tr>
+<tr class="even">
+<td>Sania Sheifuddin</td>
+<td>sm5975</td>
+</tr>
+<tr class="odd">
+<td>Nina Knitowski</td>
+<td>nck2132</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="motivation" class="section level2">
+<h2>Motivation</h2>
+<p>Under the recent administration, there has been a clear trend: a
+massive increase in criminalization surrounding US immigration with a
+214% increase in arrests comparing Term 2 to 1 (East et a.l, 2026). We
+wanted to look at the data to summarize ICE reports quantitatively and
+qualitatively to see what the data says behind our current discussions
+around immigration and the scope of ICE’s authority. This data will help
+us answer How has reported misconduct changed since 2016 and How long do
+investigations take, and does this vary by category or outcome? As
+enforcement activity expands, so does the potential for misconduct, yet
+these records are rarely examined systematically.</p>
+</div>
+<div id="final-products" class="section level2">
+<h2>Final Products</h2>
+<p>The products we intend to create are an ICE misconduct search engine
+(input a location, misconduct category, case status, and characteristics
+of misconduct) and an interactive map of misconduct incidents across the
+US.</p>
+</div>
+<div id="data-sources" class="section level2">
+<h2>Data Sources</h2>
+<p>This dataset covers incident rates from 2016 onwards. Key variables
+include a free-text case summary; primary and secondary reasons for the
+case; incident, reported, created, and close dates; case type, class
+code, and resolution; case status; incident location, subject office,
+and facility; subject type (e.g., employee or contractor); whether the
+case falls under the Prison Rape Elimination Act (PREA); and the
+database allegedly misused. We intend to utilize database records Dhruv
+Mehrota obtained via a Freedom of Information Act request: <a
+href="https://airtable.com/appxK2tDF0YAZMSOX/shrodU77cgvD2e8dc/tblwELYkSA0fNXgKF"
+class="uri">https://airtable.com/appxK2tDF0YAZMSOX/shrodU77cgvD2e8dc/tblwELYkSA0fNXgKF</a>.</p>
+</div>
+<div id="analysis" class="section level2">
+<h2>Analysis</h2>
+<p>We plan to begin by cleaning and tidying, check that each column
+value makes sense, and standardize missing values in the dataset
+(convert to NA if needed). Plots intended to include incident misconduct
+over time, bar graphs of misconduct by state, bar plots for length of
+investigation (from reported date to closed date), and visualizations to
+illuminate trends of misconduct over time and geographic locations that
+we decide to highlight in the final project. In these visualizations, we
+would consider how the search engine itself should be formatted (a
+search bar or search bar for key terms or another format).</p>
+<p>Challenges in this process may come from merging datasets that have
+info scraped from a variety of sources and from collaborating on the
+coding analysis via github. Primary and secondary case reasons, case
+type, class code, resolution, and the “database misused” field may
+contain inconsistent labels that need to be collapsed into analytic
+categories; cases with a secondary reason will also need to be handled
+so they aren’t double-counted in summaries.</p>
+</div>
+<div id="planned-timeline" class="section level2">
+<h2>Planned Timeline</h2>
+<table>
+<colgroup>
+<col width="50%" />
+<col width="50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Date</th>
+<th>Task</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Nov 13 (by 1:00 pm)</td>
+<td>Submit proposal via Canvas and team UNI form</td>
+</tr>
+<tr class="even">
+<td>Nov 13 - Nov 18</td>
+<td>Data feasibility assessment: import data, perform preliminary
+cleaning and descriptive statistics, evaluate whether the data can
+support our research questions, and prepare a backup project idea</td>
+</tr>
+<tr class="odd">
+<td>Nov 19 - Nov 20</td>
+<td>Project review meeting with teaching team. Decide whether to proceed
+with the current dataset or switch to the backup project</td>
+</tr>
+<tr class="even">
+<td>Nov 21 - Nov 26</td>
+<td>Complete data cleaning (standardize formats, remove duplicates,
+derive new variables such as case processing time)</td>
+</tr>
+<tr class="odd">
+<td>Nov 27 - Dec 2</td>
+<td>Exploratory analysis and visualizations</td>
+</tr>
+<tr class="even">
+<td>Dec 3 - Dec 6</td>
+<td>Build project website, write report, and conduct internal code
+review</td>
+</tr>
+<tr class="odd">
+<td>Dec 7 - Dec 10</td>
+<td>Produce 2 minute screencast: write script, record, edit, upload, and
+embed in website</td>
+</tr>
+<tr class="even">
+<td>Dec 11 - Dec 12</td>
+<td>Final review of website, code reproducibility, and screencast
+length, complete peer assessments, submit all deliverables by Dec 12,
+11:59 pm</td>
+</tr>
+<tr class="odd">
+<td>Dec 17</td>
+<td>In-class project discussion</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+
+
+
+</div>
+
+<script>
+
+// add bootstrap table styles to pandoc tables
+function bootstrapStylePandocTables() {
+  $('tr.odd').parent('tbody').parent('table').addClass('table table-condensed');
+}
+$(document).ready(function () {
+  bootstrapStylePandocTables();
+});
+
+
+</script>
+
+<!-- tabsets -->
+
+<script>
+$(document).ready(function () {
+  window.buildTabsets("TOC");
+});
+
+$(document).ready(function () {
+  $('.tabset-dropdown > .nav-tabs > li').click(function () {
+    $(this).parent().toggleClass('nav-tabs-open');
+  });
+});
+</script>
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
