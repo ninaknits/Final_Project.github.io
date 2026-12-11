@@ -1,0 +1,65 @@
+---
+title: "Report"
+subtitle: "What Happens After They Are Gone? An Analysis of ICE Detentions and Their Political Context (2022–2026)"
+author: "Athena Li (al4922), Qixuan Cao (qc2385), Diego Antonio Quintana Licona (daq2107), Sania Sheifuddin (sm5975), Nina Knitowski (nck2132)"
+output:
+  html_document:
+    code_folding: hide
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(message = FALSE, warning = FALSE, fig.align = "center")
+```
+
+<div class="placeholder">
+<b>Draft in progress</b><br>
+  The full report will be added here.
+</div>
+
+## Motivation
+
+<div class="placeholder"><b>Coming soon</b></div>
+
+## Related Work
+
+<div class="placeholder"><b>Coming soon</b></div>
+
+## Initial Questions
+
+<div class="placeholder"><b>Coming soon</b></div>
+
+## Data
+
+### Sources
+
+<div class="placeholder"><b>Coming soon</b></div>
+
+### Study Period
+
+<div class="placeholder"><b>Coming soon</b></div>
+
+### Cleaning and Processing
+
+<div class="placeholder"><b>Coming soon</b></div>
+
+## Exploratory Analysis
+
+<div class="placeholder"><b>Coming soon</b></div>
+
+## Additional Analysis
+
+<div class="placeholder"><b>Coming soon</b></div>
+
+## Discussion
+
+### Main Findings
+
+<div class="placeholder"><b>Coming soon</b></div>
+
+### Limitations
+
+<div class="placeholder"><b>Coming soon</b></div>
+
+### Conclusion
+
+<div class="placeholder"><b>Coming soon</b></div>

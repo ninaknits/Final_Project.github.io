@@ -1,0 +1,30 @@
+---
+title: "Part 2: Regression Analysis"
+---
+
+This part examines which characteristics of people booked into ICE detention are associated with prolonged detention.
+
+<div class="placeholder">
+<b>In progress</b><br>
+  The regression analysis is being finalized. Results will be added to this page.
+</div>
+
+## Research Question
+
+<div class="placeholder"><b>Coming soon</b></div>
+
+## Data and Variables
+
+<div class="placeholder"><b>Coming soon</b></div>
+
+## Methods
+
+<div class="placeholder"><b>Coming soon</b></div>
+
+## Results
+
+<div class="placeholder"><b>Coming soon</b></div>
+
+## Interpretation
+
+<div class="placeholder"><b>Coming soon</b></div>

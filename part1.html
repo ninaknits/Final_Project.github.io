@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+
+
+
+<title>Part 1: Detention Trends</title>
+
+<script src="site_libs/header-attrs-2.32/header-attrs.js"></script>
+<script src="site_libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link href="site_libs/bootstrap-3.3.5/css/flatly.min.css" rel="stylesheet" />
+<script src="site_libs/bootstrap-3.3.5/js/bootstrap.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/html5shiv.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/respond.min.js"></script>
+<style>h1 {font-size: 34px;}
+       h1.title {font-size: 38px;}
+       h2 {font-size: 30px;}
+       h3 {font-size: 24px;}
+       h4 {font-size: 18px;}
+       h5 {font-size: 16px;}
+       h6 {font-size: 12px;}
+       code {color: inherit; background-color: rgba(0, 0, 0, 0.04);}
+       pre:not([class]) { background-color: white }</style>
+<script src="site_libs/jqueryui-1.13.2/jquery-ui.min.js"></script>
+<link href="site_libs/tocify-1.9.1/jquery.tocify.css" rel="stylesheet" />
+<script src="site_libs/tocify-1.9.1/jquery.tocify.js"></script>
+<script src="site_libs/navigation-1.1/tabsets.js"></script>
+<link href="site_libs/highlightjs-9.12.0/default.css" rel="stylesheet" />
+<script src="site_libs/highlightjs-9.12.0/highlight.js"></script>
+<link href="site_libs/font-awesome-6.5.2/css/all.min.css" rel="stylesheet" />
+<link href="site_libs/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet" />
+
+<style type="text/css">
+  code{white-space: pre-wrap;}
+  span.smallcaps{font-variant: small-caps;}
+  span.underline{text-decoration: underline;}
+  div.column{display: inline-block; vertical-align: top; width: 50%;}
+  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+  ul.task-list{list-style: none;}
+    </style>
+
+<style type="text/css">code{white-space: pre;}</style>
+<script type="text/javascript">
+if (window.hljs) {
+  hljs.configure({languages: []});
+  hljs.initHighlightingOnLoad();
+  if (document.readyState && document.readyState === "complete") {
+    window.setTimeout(function() { hljs.initHighlighting(); }, 0);
+  }
+}
+</script>
+
+
+
+
+
+
+<link rel="stylesheet" href="styles.css" type="text/css" />
+
+
+
+<style type = "text/css">
+.main-container {
+  max-width: 940px;
+  margin-left: auto;
+  margin-right: auto;
+}
+img {
+  max-width:100%;
+}
+.tabbed-pane {
+  padding-top: 12px;
+}
+.html-widget {
+  margin-bottom: 20px;
+}
+button.code-folding-btn:focus {
+  outline: none;
+}
+summary {
+  display: list-item;
+}
+details > summary > p:only-child {
+  display: inline;
+}
+pre code {
+  padding: 0;
+}
+</style>
+
+
+<style type="text/css">
+.dropdown-submenu {
+  position: relative;
+}
+.dropdown-submenu>.dropdown-menu {
+  top: 0;
+  left: 100%;
+  margin-top: -6px;
+  margin-left: -1px;
+  border-radius: 0 6px 6px 6px;
+}
+.dropdown-submenu:hover>.dropdown-menu {
+  display: block;
+}
+.dropdown-submenu>a:after {
+  display: block;
+  content: " ";
+  float: right;
+  width: 0;
+  height: 0;
+  border-color: transparent;
+  border-style: solid;
+  border-width: 5px 0 5px 5px;
+  border-left-color: #cccccc;
+  margin-top: 5px;
+  margin-right: -10px;
+}
+.dropdown-submenu:hover>a:after {
+  border-left-color: #adb5bd;
+}
+.dropdown-submenu.pull-left {
+  float: none;
+}
+.dropdown-submenu.pull-left>.dropdown-menu {
+  left: -100%;
+  margin-left: 10px;
+  border-radius: 6px 0 6px 6px;
+}
+</style>
+
+<script type="text/javascript">
+// manage active state of menu based on current page
+$(document).ready(function () {
+  // active menu anchor
+  href = window.location.pathname
+  href = href.substr(href.lastIndexOf('/') + 1)
+  if (href === "")
+    href = "index.html";
+  var menuAnchor = $('a[href="' + href + '"]');
+
+  // mark the anchor link active (and if it's in a dropdown, also mark that active)
+  var dropdown = menuAnchor.closest('li.dropdown');
+  if (window.bootstrap) { // Bootstrap 4+
+    menuAnchor.addClass('active');
+    dropdown.find('> .dropdown-toggle').addClass('active');
+  } else { // Bootstrap 3
+    menuAnchor.parent().addClass('active');
+    dropdown.addClass('active');
+  }
+
+  // Navbar adjustments
+  var navHeight = $(".navbar").first().height() + 15;
+  var style = document.createElement('style');
+  var pt = "padding-top: " + navHeight + "px; ";
+  var mt = "margin-top: -" + navHeight + "px; ";
+  var css = "";
+  // offset scroll position for anchor links (for fixed navbar)
+  for (var i = 1; i <= 6; i++) {
+    css += ".section h" + i + "{ " + pt + mt + "}\n";
+  }
+  style.innerHTML = "body {" + pt + "padding-bottom: 40px; }\n" + css;
+  document.head.appendChild(style);
+});
+</script>
+
+<!-- tabsets -->
+
+<style type="text/css">
+.tabset-dropdown > .nav-tabs {
+  display: inline-table;
+  max-height: 500px;
+  min-height: 44px;
+  overflow-y: auto;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.tabset-dropdown > .nav-tabs > li.active:before, .tabset-dropdown > .nav-tabs.nav-tabs-open:before {
+  content: "\e259";
+  font-family: 'Glyphicons Halflings';
+  display: inline-block;
+  padding: 10px;
+  border-right: 1px solid #ddd;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li.active:before {
+  content: "\e258";
+  font-family: 'Glyphicons Halflings';
+  border: none;
+}
+
+.tabset-dropdown > .nav-tabs > li.active {
+  display: block;
+}
+
+.tabset-dropdown > .nav-tabs > li > a,
+.tabset-dropdown > .nav-tabs > li > a:focus,
+.tabset-dropdown > .nav-tabs > li > a:hover {
+  border: none;
+  display: inline-block;
+  border-radius: 4px;
+  background-color: transparent;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li {
+  display: block;
+  float: none;
+}
+
+.tabset-dropdown > .nav-tabs > li {
+  display: none;
+}
+</style>
+
+<!-- code folding -->
+
+
+
+<style type="text/css">
+
+#TOC {
+  margin: 25px 0px 20px 0px;
+}
+@media (max-width: 768px) {
+#TOC {
+  position: relative;
+  width: 100%;
+}
+}
+
+@media print {
+.toc-content {
+  /* see https://github.com/w3c/csswg-drafts/issues/4434 */
+  float: right;
+}
+}
+
+.toc-content {
+  padding-left: 30px;
+  padding-right: 40px;
+}
+
+div.main-container {
+  max-width: 1200px;
+}
+
+div.tocify {
+  width: 20%;
+  max-width: 260px;
+  max-height: 85%;
+}
+
+@media (min-width: 768px) and (max-width: 991px) {
+  div.tocify {
+    width: 25%;
+  }
+}
+
+@media (max-width: 767px) {
+  div.tocify {
+    width: 100%;
+    max-width: none;
+  }
+}
+
+.tocify ul, .tocify li {
+  line-height: 20px;
+}
+
+.tocify-subheader .tocify-item {
+  font-size: 0.90em;
+}
+
+.tocify .list-group-item {
+  border-radius: 0px;
+}
+
+
+</style>
+
+
+
+</head>
+
+<body>
+
+
+<div class="container-fluid main-container">
+
+
+<!-- setup 3col/9col grid for toc_float and main content  -->
+<div class="row">
+<div class="col-xs-12 col-sm-4 col-md-3">
+<div id="TOC" class="tocify">
+</div>
+</div>
+
+<div class="toc-content col-xs-12 col-sm-8 col-md-9">
+
+
+
+
+<div class="navbar navbar-default  navbar-fixed-top" role="navigation">
+  <div class="container">
+    <div class="navbar-header">
+      <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-bs-toggle="collapse" data-target="#navbar" data-bs-target="#navbar">
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+      </button>
+      <a class="navbar-brand" href="index.html">After They Are Gone</a>
+    </div>
+    <div id="navbar" class="navbar-collapse collapse">
+      <ul class="nav navbar-nav">
+        <li>
+  <a href="index.html">Home</a>
+</li>
+<li>
+  <a href="part1.html">Part 1: Detention Trends</a>
+</li>
+<li>
+  <a href="regression.html">Part 2: Regression</a>
+</li>
+<li>
+  <a href="report.html">Report</a>
+</li>
+      </ul>
+      <ul class="nav navbar-nav navbar-right">
+        <li>
+  <a href="https://wil-cao.shinyapps.io/detainmenttrend/">
+    <span class="fa fa-chart-line"></span>
+     
+    Dashboard
+  </a>
+</li>
+<li>
+  <a href="https://github.com/ninaknits/Final_Project.github.io">
+    <span class="fa fa-github fa-lg"></span>
+     
+  </a>
+</li>
+      </ul>
+    </div><!--/.nav-collapse -->
+  </div><!--/.container -->
+</div><!--/.navbar -->
+
+<div id="header">
+
+
+
+<h1 class="title toc-ignore">Part 1: Detention Trends</h1>
+
+</div>
+
+
+<p>This part describes how ICE detention changed from <strong>October
+2022 to July 2026</strong>: how many people were held, how many were
+newly booked in, who they were, and where they were held. January 20,
+2025, when federal immigration enforcement policy changed, is marked in
+every chart.</p>
+<div class="callout">
+<div class="kicker">
+Interactive dashboard
+</div>
+<h3>
+Explore every month and every facility
+</h3>
+<p>
+Move the month slider (or press play) to watch the map, trend lines, bar
+chart, and pie chart change together. Hover over any facility on the map
+for details.
+</p>
+<p><a class="btn-brass" href="https://wil-cao.shinyapps.io/detainmenttrend/" target="_blank">Open
+the dashboard in a new tab</a></p>
+</div>
+<div id="key-patterns" class="section level2">
+<h2>Key Patterns</h2>
+<div id="how-many-people-were-detained" class="section level3">
+<h3>How many people were detained</h3>
+<p><img src="part1_files/figure-html/fig-volume-1.png" alt="" width="1350" style="display: block; margin: auto;" /></p>
+<p class="fig-note">
+On an average day, ICE held about 27,848 people in Oct 2022, 39,398 in
+Jan 2025, and 64,547 in Jul 2026. Monthly book-ins rose from 21,648 in
+Jan 2025 to 45,439 in Jul 2026.
+</p>
+</div>
+<div id="who-was-booked-in" class="section level3">
+<h3>Who was booked in</h3>
+<p><img src="part1_files/figure-html/fig-who-1.png" alt="" width="1500" style="display: block; margin: auto;" /></p>
+<p class="fig-note">
+The share of women fell from 22% in Oct 2022 to 11% in Jul 2026, and the
+mean age rose from 32.4 to 35.5 years. The share with no criminal
+conviction was 77% in Oct 2022, 66% in Jan 2025, and 73% in Jul 2026.
+</p>
+</div>
+<div id="country-of-citizenship" class="section level3">
+<h3>Country of citizenship</h3>
+<p><img src="part1_files/figure-html/fig-country-1.png" alt="" width="1500" style="display: block; margin: auto;" /></p>
+<p class="fig-note">
+Mexico was the largest group throughout. Its share was 18% in Oct 2022
+and 40% in Jul 2026.
+</p>
+</div>
+<div id="where-people-were-held" class="section level3">
+<h3>Where people were held</h3>
+<p><img src="part1_files/figure-html/fig-map-1.png" alt="" width="1500" style="display: block; margin: auto;" /></p>
+<p class="fig-note">
+The interactive dashboard shows every month, the change from the
+previous month for each facility, and the election results of each
+state.
+</p>
+</div>
+</div>
+<div id="how-to-read-the-dashboard" class="section level2">
+<h2>How to Read the Dashboard</h2>
+<p>At the top of the <a
+href="https://wil-cao.shinyapps.io/detainmenttrend/">dashboard</a> is a
+month slider covering October 2022 to July 2026 (46 months). Dragging
+the slider or pressing play switches all four charts to the selected
+month. Below the slider, one sentence gives the number of people ICE
+held on an average day that month and the number of people newly booked
+into detention.</p>
+<div id="map-of-detention-facilities" class="section level3">
+<h3>Map of detention facilities</h3>
+<p>Each circle is an ICE detention facility, placed by its latitude and
+longitude. Circle size shows the <strong>average daily
+population</strong>: how many people the facility held on an average day
+that month. All months use the same size scale, so circles can be
+compared across months.</p>
+<p>Hovering over a circle shows the facility name, city and state,
+average daily population, and the change from the previous month. An
+upward triangle means an increase of more than 10%, a downward triangle
+a decrease of more than 10%, and a dash a change within 10% in either
+direction. Facilities that held fewer than 5 people on an average day in
+the previous month are not compared.</p>
+<p>State colors show election results (blue for Democratic, red for
+Republican). Each month uses the most recent election before it: the
+2020 presidential election for October and November 2022, the statewide
+total vote in the 2022 U.S. House elections for December 2022 to
+November 2024, and the 2024 presidential election for December 2024
+onward. Because people are often transferred to facilities in other
+states, a facility’s state is not necessarily where people were
+arrested. State colors are background information only.</p>
+</div>
+<div id="trend-lines" class="section level3">
+<h3>Trend lines</h3>
+<p>The top panel shows the number of people <strong>newly booked into
+detention</strong> each month. Each detention is counted once, even if
+the person was moved between facilities. The bottom panel shows the
+average age of people newly booked in. The orange point marks the
+selected month and the dashed line marks January 20, 2025. The lines
+cover the whole study period and do not change with the slider.</p>
+</div>
+<div id="sex-and-criminal-record" class="section level3">
+<h3>Sex and criminal record</h3>
+<p>Two stacked bars, each adding up to 100%, show the makeup of people
+newly booked in during the selected month: by sex (people with sex
+recorded as unknown, a very small number, are left out) and by criminal
+record (no conviction, nonviolent conviction, or violent conviction).
+Each segment shows its percentage and number of people. Segments too
+narrow for a label are labeled to the right of the bar. Criminal record
+reflects convictions recorded in the ICE data; “no conviction” does not
+mean a person had no pending charges.</p>
+</div>
+<div id="country-of-citizenship-1" class="section level3">
+<h3>Country of citizenship</h3>
+<p>The pie chart shows the countries of citizenship of people newly
+booked in during the selected month: the top 10 countries over the whole
+study period plus all others. The top 10 stay the same every month, so
+each country keeps its position and color. The share of “Other” ranges
+from about 9% to 39% depending on the month.</p>
+</div>
+</div>
+<div id="data-processing" class="section level2">
+<h2>Data Processing</h2>
+<p>We used three files of individual-level ICE records from the <a
+href="https://deportationdata.org/data/processed/ice.html">Deportation
+Data Project</a> (<a
+href="https://deportationdata.org/docs/ice/codebook.html">codebook</a>):
+<strong>stints</strong> (each period a person spent in one facility,
+used for the map), <strong>stays</strong> (each continuous detention,
+used for the other charts), and <strong>facilities</strong> (names and
+locations). The study period is October 1, 2022 to July 31, 2026; the
+data end on August 6, 2026, so August was left out.</p>
+<p>We removed stint records flagged as duplicates, treated records
+without a book-out date as still detained up to the end of the data, and
+calculated each facility’s average daily population as the total
+person-days in a month divided by the number of days in that month.
+Facilities without coordinates (about 6% of records) are left off the
+map but included in national totals. Full details are in the <a
+href="report.html">report</a>, and the code is in the
+<code>part1_graphs</code> folder of our <a
+href="https://github.com/ninaknits/Final_Project.github.io">GitHub
+repository</a>.</p>
+</div>
+
+<div class="site-footer">
+  <div class="footer-title">What Happens After They Are Gone?</div>
+  <div>P8105 Data Science I final project, Columbia University Mailman School of Public Health, Fall 2026</div>
+  <div style="margin-top:8px;">
+    Data: <a href="https://deportationdata.org/data/processed/ice.html" target="_blank">Deportation Data Project</a>
+    &nbsp;&middot;&nbsp;
+    Code: <a href="https://github.com/ninaknits/Final_Project.github.io" target="_blank">GitHub repository</a>
+    &nbsp;&middot;&nbsp;
+    <a href="https://wil-cao.shinyapps.io/detainmenttrend/" target="_blank">Interactive dashboard</a>
+  </div>
+</div>
+
+<script>
+// Move the footer to the end of the page so it spans the full width on every page
+document.addEventListener("DOMContentLoaded", function () {
+  var f = document.querySelector(".site-footer");
+  if (f) document.body.appendChild(f);
+});
+</script>
+
+
+</div>
+</div>
+
+</div>
+
+<script>
+
+// add bootstrap table styles to pandoc tables
+function bootstrapStylePandocTables() {
+  $('tr.odd').parent('tbody').parent('table').addClass('table table-condensed');
+}
+$(document).ready(function () {
+  bootstrapStylePandocTables();
+});
+
+
+</script>
+
+<!-- tabsets -->
+
+<script>
+$(document).ready(function () {
+  window.buildTabsets("TOC");
+});
+
+$(document).ready(function () {
+  $('.tabset-dropdown > .nav-tabs > li').click(function () {
+    $(this).parent().toggleClass('nav-tabs-open');
+  });
+});
+</script>
+
+<!-- code folding -->
+
+<script>
+$(document).ready(function ()  {
+
+    // temporarily add toc-ignore selector to headers for the consistency with Pandoc
+    $('.unlisted.unnumbered').addClass('toc-ignore')
+
+    // move toc-ignore selectors from section div to header
+    $('div.section.toc-ignore')
+        .removeClass('toc-ignore')
+        .children('h1,h2,h3,h4,h5').addClass('toc-ignore');
+
+    // establish options
+    var options = {
+      selectors: "h1,h2,h3",
+      theme: "bootstrap3",
+      context: '.toc-content',
+      hashGenerator: function (text) {
+        return text.replace(/[.\\/?&!#<>]/g, '').replace(/\s/g, '_');
+      },
+      ignoreSelector: ".toc-ignore",
+      scrollTo: 0
+    };
+    options.showAndHide = true;
+    options.smoothScroll = true;
+
+    // tocify
+    var toc = $("#TOC").tocify(options).data("toc-tocify");
+});
+</script>
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

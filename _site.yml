@@ -1,15 +1,27 @@
-name: "DSI Final Project"
+name: "What Happens After They Are Gone?"
 output_dir: "."
 navbar:
-  title: "Home"
+  title: "After They Are Gone"
   left:
-    - text: "Regression Analysis"
-      href: Page2_RegressionAnalysis.html
+    - text: "Home"
+      href: index.html
+    - text: "Part 1: Detention Trends"
+      href: part1.html
+    - text: "Part 2: Regression"
+      href: regression.html
+    - text: "Report"
+      href: report.html
   right:
+    - text: "Dashboard"
+      icon: fa-chart-line
+      href: https://wil-cao.shinyapps.io/detainmenttrend/
     - icon: fa-github fa-lg
-      href: http://github.com/ninaknits/
+      href: https://github.com/ninaknits/Final_Project.github.io
 output:
   html_document:
     theme: flatly
-
-    
+    css: styles.css
+    toc: true
+    toc_float: true
+    include:
+      after_body: footer.html

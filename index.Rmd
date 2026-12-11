@@ -1,19 +1,118 @@
 ---
-title: "Final Project"
-output: 
+pagetitle: "What Happens After They Are Gone?"
+output:
   html_document:
-    toc: true
-    toc_float: true
-
+    toc: false
 ---
 
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
+library(dplyr)
 
+data_dir <- "part1_graphs/data_processed"
+national    <- readRDS(file.path(data_dir, "q1_national_month.rds"))
+composition <- readRDS(file.path(data_dir, "q1_composition_month.rds"))
 
-# Proposal Write Up
+first_m <- national |> slice_min(month)
+last_m  <- national |> slice_max(month)
+no_conv <- composition |>
+  filter(month == last_m$month, category == "No conviction") |>
+  pull(pct)
 
- Click Here to See Our [Proposal](Proposal.pdf)
+comma <- function(x) format(round(x), big.mark = ",", trim = TRUE)
+```
 
+<div class="hero">
+<div class="eyebrow">Immigration detention in the United States</div>
+<h1>What Happens After They Are Gone?</h1>
+<div class="subtitle">An Analysis of ICE Detentions and Their Political Context (2022&ndash;2026)</div>
+<div class="divider"></div>
+<div class="byline">
+<b>Athena Li</b> &middot; <b>Qixuan Cao</b> &middot; <b>Diego Antonio Quintana Licona</b> &middot;
+<b>Sania Sheifuddin</b> &middot; <b>Nina Knitowski</b>
+</div>
+<div class="actions">
+<a class="btn-brass" href="https://wil-cao.shinyapps.io/detainmenttrend/" target="_blank">Explore the dashboard</a>
+<a class="btn-ghost" href="report.html">Read the report</a>
+<a class="btn-ghost" href="https://github.com/ninaknits/Final_Project.github.io" target="_blank"><i class="fa fa-github"></i>&nbsp; GitHub repository</a>
+</div>
+</div>
 
+<p class="lead-text">
+Immigration detention in the United States has expanded rapidly since January 2025.
+Using individual-level ICE records, we describe how the size and makeup of the detained
+population changed between October 2022 and July 2026, and which characteristics are
+associated with prolonged detention.
+</p>
 
+<p style="text-align:center;"><a href="report.html">Read the full report &rarr;</a></p>
 
+## Key Findings
 
+<div class="stat-grid">
+<div class="stat">
+<div class="num"><span class="from">`r comma(first_m$total_adp)` &rarr;</span> `r comma(last_m$total_adp)`</div>
+<div class="stat-label">People held in ICE detention on an average day, `r first_m$month_label` to `r last_m$month_label`</div>
+</div>
+<div class="stat">
+<div class="num"><span class="from">`r comma(first_m$book_ins)` &rarr;</span> `r comma(last_m$book_ins)`</div>
+<div class="stat-label">People newly booked into detention per month, `r first_m$month_label` to `r last_m$month_label`</div>
+</div>
+<div class="stat">
+<div class="num">`r round(no_conv)`%</div>
+<div class="stat-label">Share of people booked in during `r last_m$month_label` with no criminal conviction recorded in ICE data</div>
+</div>
+</div>
+
+<div class="placeholder">
+<b>Key figure</b><br>
+  A summary figure will be added here.
+</div>
+
+## Screencast
+
+<div class="placeholder">
+<b>Screencast</b><br>
+  Our two-minute video overview will be embedded here.
+</div>
+
+<!--
+When the video is ready, replace the placeholder above with (use the YouTube "embed" link):
+<div style="position:relative;padding-bottom:56.25%;height:0;">
+<iframe src="https://www.youtube.com/embed/VIDEO_ID" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;" allowfullscreen></iframe>
+</div>
+-->
+
+## Explore the Project
+
+<div class="callout">
+<div class="kicker">Part 1</div>
+<h3>Detention Trends</h3>
+<p>How the number of people in detention, new book-ins, and the makeup of the detained population changed month by month, with an interactive map of every detention facility.</p>
+<a class="btn-navy" href="part1.html">Go to Part 1</a>
+<a class="btn-brass" href="https://wil-cao.shinyapps.io/detainmenttrend/" target="_blank">Open the dashboard</a>
+</div>
+
+<div class="callout">
+<div class="kicker">Part 2</div>
+<h3>Regression Analysis</h3>
+<p>Which characteristics of people booked into detention are associated with prolonged detention.</p>
+<a class="btn-navy" href="regression.html">Go to Part 2</a>
+</div>
+
+## Data Sources
+
+* **ICE detention records:** individual-level data obtained through Freedom of Information Act requests and litigation, and processed by the [Deportation Data Project](https://deportationdata.org/data/processed/ice.html).
+* **Election results:** state-level results of the 2020 and 2024 presidential elections and the 2022 U.S. House elections, compiled by our team.
+
+Details on data cleaning and methods are in the [report](report.html). All code is in our [GitHub repository](https://github.com/ninaknits/Final_Project.github.io).
+
+## Team
+
+<ul class="team">
+<li>Athena Li <span>(al4922)</span></li>
+<li>Qixuan Cao <span>(qc2385)</span></li>
+<li>Diego Antonio Quintana Licona <span>(daq2107)</span></li>
+<li>Sania Sheifuddin <span>(sm5975)</span></li>
+<li>Nina Knitowski <span>(nck2132)</span></li>
+</ul>

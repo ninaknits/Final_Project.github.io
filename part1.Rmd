@@ -1,0 +1,185 @@
+---
+title: "Part 1: Detention Trends"
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE,
+                      fig.align = "center", dpi = 150, fig.retina = 2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+
+data_dir <- "part1_graphs/data_processed"
+national    <- readRDS(file.path(data_dir, "q1_national_month.rds"))
+composition <- readRDS(file.path(data_dir, "q1_composition_month.rds"))
+country     <- readRDS(file.path(data_dir, "q1_country_month.rds"))
+facility    <- readRDS(file.path(data_dir, "q1_facility_month.rds"))
+
+policy_date <- as.Date("2025-01-20")
+comma <- function(x) format(round(x), big.mark = ",", trim = TRUE)
+pct_at <- function(cat, m) composition |> filter(category == cat, month == m) |> pull(pct)
+
+first_m <- min(national$month); last_m <- max(national$month); jan25 <- as.Date("2025-01-01")
+lab <- function(m) national$month_label[national$month == m]
+
+# Site colors
+navy <- "#13233a"; brass <- "#a8834a"; muted <- "#6b6f76"; rule <- "#e4ddd0"
+
+theme_site <- function(base_size = 12) {
+  theme_minimal(base_size = base_size) +
+    theme(
+      text             = element_text(color = "#1d2733"),
+      plot.title       = element_text(face = "bold", size = base_size + 2, color = navy),
+      plot.subtitle    = element_text(color = muted, margin = margin(b = 10)),
+      plot.caption     = element_text(color = muted, size = base_size - 3, hjust = 0),
+      strip.text       = element_text(face = "bold", color = navy, hjust = 0),
+      panel.grid.minor = element_blank(),
+      panel.grid.major.x = element_blank(),
+      panel.grid.major.y = element_line(color = "#ebe6dc"),
+      axis.title       = element_text(color = muted),
+      plot.background  = element_rect(fill = "white", color = NA)
+    )
+}
+
+# Shaded period after January 20, 2025
+after_policy <- annotate("rect", xmin = policy_date, xmax = last_m + 31,
+                         ymin = -Inf, ymax = Inf, fill = brass, alpha = 0.07)
+policy_line  <- geom_vline(xintercept = policy_date, linetype = "dashed", color = brass, linewidth = 0.5)
+```
+
+This part describes how ICE detention changed from **October 2022 to July 2026**: how many people were held, how many were newly booked in, who they were, and where they were held. January 20, 2025, when federal immigration enforcement policy changed, is marked in every chart.
+
+<div class="callout">
+<div class="kicker">Interactive dashboard</div>
+<h3>Explore every month and every facility</h3>
+<p>Move the month slider (or press play) to watch the map, trend lines, bar chart, and pie chart change together. Hover over any facility on the map for details.</p>
+<a class="btn-brass" href="https://wil-cao.shinyapps.io/detainmenttrend/" target="_blank">Open the dashboard in a new tab</a>
+</div>
+
+## Key Patterns
+
+### How many people were detained
+
+```{r fig-volume, fig.width = 9, fig.height = 6}
+national |>
+  select(month, `People held on an average day` = total_adp,
+         `People newly booked in during the month` = book_ins) |>
+  pivot_longer(-month, names_to = "measure", values_to = "value") |>
+  ggplot(aes(month, value)) +
+  after_policy + policy_line +
+  geom_line(color = navy, linewidth = 0.9) +
+  geom_point(color = navy, size = 1.2) +
+  facet_wrap(~measure, ncol = 1, scales = "free_y") +
+  scale_y_continuous(labels = scales::comma, limits = c(0, NA)) +
+  scale_x_date(date_breaks = "6 months", date_labels = "%b %Y") +
+  labs(x = NULL, y = NULL,
+       title = "ICE detention grew sharply after January 2025",
+       subtitle = "Monthly totals, October 2022 to July 2026. Shaded area: after January 20, 2025.") +
+  theme_site()
+```
+
+<p class="fig-note">On an average day, ICE held about `r comma(national$total_adp[national$month == first_m])` people in `r lab(first_m)`, `r comma(national$total_adp[national$month == jan25])` in `r lab(jan25)`, and `r comma(national$total_adp[national$month == last_m])` in `r lab(last_m)`. Monthly book-ins rose from `r comma(national$book_ins[national$month == jan25])` in `r lab(jan25)` to `r comma(national$book_ins[national$month == last_m])` in `r lab(last_m)`.</p>
+
+### Who was booked in
+
+```{r fig-who, fig.width = 10, fig.height = 3.8}
+bind_rows(
+  composition |> filter(category == "No conviction") |>
+    transmute(month, measure = "No criminal conviction (%)", value = pct),
+  composition |> filter(category == "Female") |>
+    transmute(month, measure = "Female (%)", value = pct),
+  national |> transmute(month, measure = "Mean age (years)", value = mean_age)
+) |>
+  mutate(measure = factor(measure, levels = c("No criminal conviction (%)", "Female (%)", "Mean age (years)"))) |>
+  ggplot(aes(month, value)) +
+  after_policy + policy_line +
+  geom_line(color = navy, linewidth = 0.9) +
+  facet_wrap(~measure, nrow = 1, scales = "free_y") +
+  scale_x_date(date_breaks = "1 year", date_labels = "%Y") +
+  labs(x = NULL, y = NULL,
+       title = "The makeup of people booked in also changed",
+       subtitle = "Among people newly booked into detention each month") +
+  theme_site(11)
+```
+
+<p class="fig-note">The share of women fell from `r round(pct_at("Female", first_m))`% in `r lab(first_m)` to `r round(pct_at("Female", last_m))`% in `r lab(last_m)`, and the mean age rose from `r round(national$mean_age[national$month == first_m], 1)` to `r round(national$mean_age[national$month == last_m], 1)` years. The share with no criminal conviction was `r round(pct_at("No conviction", first_m))`% in `r lab(first_m)`, `r round(pct_at("No conviction", jan25))`% in `r lab(jan25)`, and `r round(pct_at("No conviction", last_m))`% in `r lab(last_m)`.</p>
+
+### Country of citizenship
+
+```{r fig-country, fig.width = 10, fig.height = 6.2}
+country |>
+  ggplot(aes(month, pct)) +
+  after_policy + policy_line +
+  geom_area(fill = navy, alpha = 0.12) +
+  geom_line(color = navy, linewidth = 0.7) +
+  facet_wrap(~country, ncol = 4, scales = "free_y") +
+  scale_x_date(date_breaks = "1 year", date_labels = "%Y") +
+  scale_y_continuous(labels = function(x) paste0(x, "%"), limits = c(0, NA)) +
+  labs(x = NULL, y = NULL,
+       title = "Share of monthly book-ins by country of citizenship",
+       subtitle = "Top 10 countries over the whole study period, plus all others. Each panel has its own scale.") +
+  theme_site(10.5)
+```
+
+<p class="fig-note">Mexico was the largest group throughout. Its share was `r round(country$pct[country$country == "Mexico" & country$month == first_m])`% in `r lab(first_m)` and `r round(country$pct[country$country == "Mexico" & country$month == last_m])`% in `r lab(last_m)`.</p>
+
+### Where people were held
+
+```{r fig-map, fig.width = 10, fig.height = 3.4}
+states <- map_data("state")
+snap <- facility |>
+  filter(month %in% c(first_m, last_m),
+         longitude > -125, longitude < -66, latitude > 24, latitude < 50) |>   # contiguous U.S.
+  mutate(month_label = factor(month_label, levels = c(lab(first_m), lab(last_m))))
+
+ggplot() +
+  geom_polygon(data = states, aes(long, lat, group = group),
+               fill = "#efebe3", color = "white", linewidth = 0.3) +
+  geom_point(data = snap |> arrange(desc(adp)),
+             aes(longitude, latitude, size = adp),
+             color = navy, alpha = 0.45, stroke = 0) +
+  scale_size_area(max_size = 11, breaks = c(250, 1000, 2000), labels = scales::comma,
+                  name = "People held on\nan average day") +
+  coord_quickmap() +
+  facet_wrap(~month_label) +
+  labs(title = "Detention facilities and their average daily population",
+       subtitle = "Contiguous United States. Same circle scale in both months.") +
+  theme_void(base_size = 11) +
+  theme(plot.title = element_text(face = "bold", color = navy, size = 13),
+        plot.subtitle = element_text(color = muted, margin = margin(b = 8)),
+        strip.text = element_text(face = "bold", color = navy, size = 12),
+        legend.title = element_text(color = muted, size = 9),
+        plot.background = element_rect(fill = "white", color = NA))
+```
+
+<p class="fig-note">The interactive dashboard shows every month, the change from the previous month for each facility, and the election results of each state.</p>
+
+## How to Read the Dashboard
+
+At the top of the [dashboard](https://wil-cao.shinyapps.io/detainmenttrend/) is a month slider covering October 2022 to July 2026 (46 months). Dragging the slider or pressing play switches all four charts to the selected month. Below the slider, one sentence gives the number of people ICE held on an average day that month and the number of people newly booked into detention.
+
+### Map of detention facilities
+
+Each circle is an ICE detention facility, placed by its latitude and longitude. Circle size shows the **average daily population**: how many people the facility held on an average day that month. All months use the same size scale, so circles can be compared across months.
+
+Hovering over a circle shows the facility name, city and state, average daily population, and the change from the previous month. An upward triangle means an increase of more than 10%, a downward triangle a decrease of more than 10%, and a dash a change within 10% in either direction. Facilities that held fewer than 5 people on an average day in the previous month are not compared.
+
+State colors show election results (blue for Democratic, red for Republican). Each month uses the most recent election before it: the 2020 presidential election for October and November 2022, the statewide total vote in the 2022 U.S. House elections for December 2022 to November 2024, and the 2024 presidential election for December 2024 onward. Because people are often transferred to facilities in other states, a facility's state is not necessarily where people were arrested. State colors are background information only.
+
+### Trend lines
+
+The top panel shows the number of people **newly booked into detention** each month. Each detention is counted once, even if the person was moved between facilities. The bottom panel shows the average age of people newly booked in. The orange point marks the selected month and the dashed line marks January 20, 2025. The lines cover the whole study period and do not change with the slider.
+
+### Sex and criminal record
+
+Two stacked bars, each adding up to 100%, show the makeup of people newly booked in during the selected month: by sex (people with sex recorded as unknown, a very small number, are left out) and by criminal record (no conviction, nonviolent conviction, or violent conviction). Each segment shows its percentage and number of people. Segments too narrow for a label are labeled to the right of the bar. Criminal record reflects convictions recorded in the ICE data; "no conviction" does not mean a person had no pending charges.
+
+### Country of citizenship
+
+The pie chart shows the countries of citizenship of people newly booked in during the selected month: the top 10 countries over the whole study period plus all others. The top 10 stay the same every month, so each country keeps its position and color. The share of "Other" ranges from about `r round(min(country$pct[country$country == "Other"]))`% to `r round(max(country$pct[country$country == "Other"]))`% depending on the month.
+
+## Data Processing
+
+We used three files of individual-level ICE records from the [Deportation Data Project](https://deportationdata.org/data/processed/ice.html) ([codebook](https://deportationdata.org/docs/ice/codebook.html)): **stints** (each period a person spent in one facility, used for the map), **stays** (each continuous detention, used for the other charts), and **facilities** (names and locations). The study period is October 1, 2022 to July 31, 2026; the data end on August 6, 2026, so August was left out.
+
+We removed stint records flagged as duplicates, treated records without a book-out date as still detained up to the end of the data, and calculated each facility's average daily population as the total person-days in a month divided by the number of days in that month. Facilities without coordinates (about 6% of records) are left off the map but included in national totals. Full details are in the [report](report.html), and the code is in the `part1_graphs` folder of our [GitHub repository](https://github.com/ninaknits/Final_Project.github.io).
