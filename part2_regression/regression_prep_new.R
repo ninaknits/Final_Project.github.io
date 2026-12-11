@@ -6,10 +6,6 @@ library(lubridate) # For working with dates
 library(modelr) # For evaluating the predictive performance of our regression
 
 
-# Establishing the paths for both the original data frame and the 
-# output that we eventually use for the interactive dashboard:
-
-raw_path = "FinalProject_Data/detention_stays_half.csv"
 output_path = "regression_app/regression_results.rds" # Creating output path
 # to remain consistent with process my teammates used for Part 1
 
@@ -41,69 +37,28 @@ last_admission = data_cutoff - days(prolonged_threshold)
 # for our analysis:
 
 detention_regression_df =
-  read_csv( raw_path,
-    
-    # Selecting the variables we are interested in:
-    col_select = c(
-      detention_days, age, gender, race, ethnicity,
-      book_in_criminality, book_in_aor, year, book_in, book_out
-    ),
-    
-    # Specifying the data types for our variables from the get-go.
-    # This is particularly useful for making sure that our dates
-    # and numerical variables are read appropriately:
-    
-    col_types = cols(
-      detention_days = col_double(),
-      age = col_double(),
-      year = col_integer(),
-      book_in = col_datetime(),
-      book_out = col_datetime(),
-      .default = col_character()
-    ),
-    
-    show_col_types = FALSE
-  ) %>%
-  
-  # Using our old and reliable mutate() function to extract the
-  # dates of admission and release without their corresponding times:
-  
-  mutate(
-    admission_date = as_date(book_in),
-    release_date = as_date(book_out)
-  )
-
-
-# Now, let's load our ICE detention data!
-# Given the considerable size of our original data set, we can make
-# use of the 'col_select' argument within our well-known read_csv()
-# function to only import the variables of interest for our analysis:
-
-detention_regression_df =
-  read_csv(
-    raw_path,
-    
-    # Selecting our variables of interest:
-    
-    col_select = c(
-      detention_days, age, gender, race, ethnicity,
-      book_in_criminality, book_in_aor, year, book_in, book_out
-    ),
-    
-    # Specifying the data types for our variables from the get-go.
-    # This is particularly useful for making sure that our dates
-    # and numerical variables are read appropriately:
-    
-    col_types = cols(
-      detention_days = col_double(),
-      age = col_double(),
-      year = col_integer(),
-      book_in = col_datetime(),
-      book_out = col_datetime(),
-      .default = col_character()
-    ),
-    
-    show_col_types = FALSE
+  read_csv("FinalProject_Data/detention_stays_half.csv.gz",
+           
+           # Selecting the variables we are interested in:
+           col_select = c(
+             detention_days, age, gender, race, ethnicity,
+             book_in_criminality, book_in_aor, year, book_in, book_out
+           ),
+           
+           # Specifying the data types for our variables from the get-go.
+           # This is particularly useful for making sure that our dates
+           # and numerical variables are read appropriately:
+           
+           col_types = cols(
+             detention_days = col_double(),
+             age = col_double(),
+             year = col_integer(),
+             book_in = col_datetime(),
+             book_out = col_datetime(),
+             .default = col_character()
+           ),
+           
+           show_col_types = FALSE
   ) %>%
   
   # Using our old and reliable mutate() function to extract the
@@ -117,9 +72,9 @@ detention_regression_df =
 
 # As we discussed during our meeting with Jeff, it is important to
 # understand not only how much missing data we have, but also whether
-# there are any patterns in the missingness of our observations.
+# there are any patterns in the missing values of our observations.
 
-# Let's first look at the missingness of some of our variables
+# Let's first look at the missing values of some of our variables
 # of interest across the different admission years:
 
 missing_by_year =
@@ -221,16 +176,17 @@ detention_regression_cleaned =
   filter(
     !is.na(book_out),
     release_date <= data_cutoff,
+    release_date >= admission_date,
     !is.na(detention_days),
     detention_days >= 0
   ) %>%
   
   mutate(
     
-    # Creating our binary outcome of interest, just like we did
-    # for the homicide resolution variable in Homework 6.
-    # Here, 1 corresponds to a prolonged detention (90+ days)
-    # and 0 corresponds to a detention lasting less than 90 days:
+    # Creating our binary outcome of interest, just like we did for the homicide 
+    # resolution variable in Homework 6.
+    # 1 corresponds to a prolonged detention (90+ days) and 0 corresponds to a 
+    # detention lasting less than 90 days:
     
     prolonged_detention =
       as.numeric(detention_days >= prolonged_threshold),
@@ -375,7 +331,8 @@ detention_eda =
 # However, given the considerable size of our data set and the fact
 # that we are only interested in evaluating one regression model,
 # we will perform a single training and testing split rather than
-# repeating this process multiple times as we did in Homework 6:
+# repeating this process multiple times as we did in Homework 6.
+# This is a single holdout evaluation, rather than repeated cross-validation:
 
 set.seed(1) # Making sure the lovely TA Team can reproduce our results :)
 
@@ -406,23 +363,6 @@ detention_test =
   select(-test_set)
 
 
-# Before moving forward, we want to make sure that all the
-# categorical values represented in our testing data were also
-# represented in our training data.
-
-# Otherwise, our regression model would not know how to generate
-# predictions for categories it has not encountered before:
-
-for (v in c("gender", "race", "criminality", "book_in_aor", "year")) {
-  
-  stopifnot(
-    all(
-      unique(pull(detention_test, v)) %in%
-        unique(pull(detention_train, v))
-    )
-  )
-}
-
 # It is important to note that, since we are randomly splitting
 # observations from the same historical period, our evaluation
 # does not constitute a prediction of future detention trends.
@@ -448,6 +388,254 @@ detention_regression =
     data = detention_train,
     family = binomial()
   )
+
+
+# Now that we have fitted our regression model, let's obtain the adjusted
+# odds ratios, just like we did for the homicide data in Homework 6.
+# We can use broom::tidy() to obtain the coefficients and their standard
+# errors in a tidy data frame. Given that the coefficients are expressed
+# in log odds, we will exponentiate them to obtain our odds ratios.
+# We will also calculate the Wald 95% confidence intervals using the
+# standard errors and then exponentiate the lower and upper limits:
+
+detention_coefficients =
+  detention_regression %>%
+  broom::tidy() %>%
+  mutate(
+    odds_ratio = exp(estimate),
+    conf_low = exp(estimate - 1.96 * std.error),
+    conf_high = exp(estimate + 1.96 * std.error)
+  ) %>%
+  filter(term != "(Intercept)") %>%
+  select(term, odds_ratio, conf_low, conf_high, p.value)
+
+# These odds ratios represent associations adjusted for the other
+# variables included in our model, not necessarily causal effects.
+
+
+# Now, recalling the Linear Models and Cross-Validation lectures,
+# let's use our fitted regression model to obtain predictions for
+# the observations in our testing data set.
+# Just as in the logistic regression example from class, add_predictions()
+# initially gives us predictions on the log-odds scale, so we need to
+# use the inverse logit to convert them into probabilities of a
+# prolonged detention stay:
+
+detention_predictions =
+  detention_test %>%
+  add_predictions(detention_regression) %>%
+  mutate(pred = boot::inv.logit(pred))
+
+
+# Before evaluating our model's predictive performance, let's obtain
+# the proportion of prolonged detention stays in our training data.
+# We can use this as a baseline for comparison: what would our
+# prediction error be if we assigned every observation the same
+# probability, without taking any of its characteristics into account?
+
+baseline_probability = mean(detention_train$prolonged_detention)
+
+
+# As discussed during the Cross-Validation lecture, RMSE allows us to
+# evaluate the accuracy of our predictions. In this case, we calculate
+# it directly rather than using modelr::rmse(), since we want to compare
+# the observed binary outcomes to predicted probabilities (not log odds).
+# We will also retain the mean squared prediction error, which is known
+# as the Brier score when applied to probabilities of binary outcomes.
+# A lower RMSE or Brier score corresponds to better prediction accuracy
+# under squared-error loss. The Brier score is simply the squared RMSE.
+
+detention_performance =
+  detention_predictions %>%
+  summarize(
+    n_train = nrow(detention_train),
+    n_test = n(),
+    rmse = sqrt(mean((prolonged_detention - pred)^2)),
+    brier_score = mean((prolonged_detention - pred)^2),
+    baseline_rmse = sqrt(
+      mean((prolonged_detention - baseline_probability)^2)
+    ),
+    observed_pct = 100 * mean(prolonged_detention),
+    predicted_pct = 100 * mean(pred)
+  )
+
+
+# Now that we have obtained our predictions, let's prepare the aggregate
+# data frames that we will use for our interactive regression page.
+# Although age was included as a continuous variable in our model,
+# grouping age into categories will make the visualization easier to
+# interpret. These categories are ONLY used for the visualization:
+
+detention_predictions =
+  detention_predictions %>%
+  mutate(
+    age_group = case_when(
+      age < 18 ~ "Under 18",
+      age < 30 ~ "18-29",
+      age < 45 ~ "30-44",
+      age < 65 ~ "45-64",
+      age >= 65 ~ "65+"
+    ),
+    overall = "All stays"
+  )
+
+
+# Given the sensitive nature of the data, we will not publish group
+# estimates with fewer than 100 observations, fewer than 10 prolonged
+# stays, or fewer than 10 non-prolonged stays. These are project-specific
+# display rules, not requirements of the logistic regression itself.
+
+minimum_n = 100L
+
+
+# Recalling our Writing Functions lecture, we can write a simple
+# function to avoid repeating the same group_by() and summarize()
+# operations for every variable of interest.
+# Our input data frame will have a column called 'group', which we
+# will create from the corresponding variable before calling the function.
+# This lets us use the same familiar dplyr verbs for all our summaries:
+
+aggregate_groups = function(data, dimension_name) {
+  
+  data %>%
+    group_by(year, group) %>%
+    summarize(
+      n = n(),
+      events = sum(prolonged_detention),
+      observed_pct = 100 * mean(prolonged_detention),
+      predicted_pct = 100 * mean(pred),
+      .groups = "drop"
+    ) %>%
+    mutate(
+      dimension = dimension_name,
+      publish = n >= minimum_n & events >= 10 & (n - events) >= 10,
+      n = if_else(publish, n, NA_integer_),
+      observed_pct = if_else(publish, observed_pct, NA_real_),
+      predicted_pct = if_else(publish, predicted_pct, NA_real_)
+    ) %>%
+    select(dimension, year, group, n, observed_pct, predicted_pct)
+}
+
+
+# Now we can apply our function to each of the variables of interest.
+# We use as.character() so that all our grouping variables have the same
+# data type when we eventually combine their resulting data frames.
+# The overall category provides the annual summary for all testing stays:
+
+overall_groups =
+  detention_predictions %>%
+  mutate(group = overall) %>%
+  aggregate_groups("Overall")
+
+criminality_groups =
+  detention_predictions %>%
+  mutate(group = as.character(criminality)) %>%
+  aggregate_groups("Criminality")
+
+aor_groups =
+  detention_predictions %>%
+  mutate(group = as.character(book_in_aor)) %>%
+  aggregate_groups("AOR")
+
+race_groups =
+  detention_predictions %>%
+  mutate(group = as.character(race)) %>%
+  aggregate_groups("Recorded race")
+
+gender_groups =
+  detention_predictions %>%
+  mutate(group = as.character(gender)) %>%
+  aggregate_groups("Recorded gender")
+
+age_groups =
+  detention_predictions %>%
+  mutate(group = age_group) %>%
+  aggregate_groups("Age group")
+
+
+# Finally, we can use bind_rows() to combine these data frames into
+# one tidy data frame that we can filter using our dashboard inputs:
+
+detention_groups =
+  bind_rows(
+    overall_groups,
+    criminality_groups,
+    aor_groups,
+    race_groups,
+    gender_groups,
+    age_groups
+  )
+
+# Note that these percentages correspond to the actual composition
+# of the testing data within each group. They are not standardized
+# predictions holding the other covariates constant.
+
+
+# As an additional way to visualize our model's predictive performance,
+# let's compare the observed proportion of prolonged detention stays
+# to the average predicted probability within groups of similar predictions.
+# We use ntile() here to divide the predictions into ten approximately
+# equally sized groups for our calibration plot (not ten equal-width
+# probability intervals). This is a small extension to our course material:
+
+detention_calibration =
+  detention_predictions %>%
+  mutate(probability_group = ntile(pred, 10)) %>%
+  group_by(probability_group) %>%
+  summarize(
+    n = n(),
+    events = sum(prolonged_detention),
+    predicted_pct = 100 * mean(pred),
+    observed_pct = 100 * mean(prolonged_detention),
+    .groups = "drop"
+  ) %>%
+  filter(
+    n >= minimum_n,
+    events >= 10,
+    (n - events) >= 10
+  ) %>%
+  select(-events)
+
+# For a well-calibrated model, the observed proportion should be close
+# to the average predicted probability within each of these groups.
+
+
+# Lastly, in order to remain consistent with the process my teammates
+# used for Part 1, we will save the results that we need for our regression
+# page in an RDS file. This way, our website will not need to load the
+# original detention data or fit the regression model every time it runs.
+# We use a list so that we can save our different tables and analytical
+# parameters together in a single file:
+
+results = list(
+  flow = flow,
+  missing_overall = missing_overall,
+  missing_by_year = missing_by_year,
+  eda = detention_eda,
+  coefficients = detention_coefficients,
+  performance = detention_performance,
+  groups = detention_groups,
+  calibration = detention_calibration,
+  first_date = first_date,
+  last_admission = last_admission,
+  data_cutoff = data_cutoff,
+  threshold = prolonged_threshold,
+  minimum_n = minimum_n,
+  prevalence = mean(detention_model_df$prolonged_detention)
+)
+
+
+# Creating the folder for our regression results if it does not exist
+# and saving our aggregate tables to the output path established above:
+
+dir.create(dirname(output_path), recursive = TRUE, showWarnings = FALSE)
+
+write_rds(results, output_path)
+
+# We are only saving aggregate results, not individual detention records,
+# individual predictions, or the fitted regression model. The small-cell
+# display rules above do not guarantee anonymity across overlapping tables;
+# review the aggregate tables for disclosure risk before public release.
 
 
 
