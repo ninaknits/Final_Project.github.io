@@ -2,10 +2,14 @@ name: "DSI Final Project"
 output_dir: "."
 navbar:
   title: "Home"
+  left:
+    - text: "Regression Analysis"
+      href: Page2_RegressionAnalysis.html
   right:
     - icon: fa-github fa-lg
       href: http://github.com/ninaknits/
 output:
   html_document:
     theme: flatly
+
     
