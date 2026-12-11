@@ -6,4 +6,5 @@ part1_graphs/data/*
 !part1_graphs/data/Election Results.xlsx
 .Rproj.user
 .Rhistory
-.RData
+.RDataFinalProject_Data/detention_stays_half.csv
+FinalProject_Data/detention_stays_half.csv
