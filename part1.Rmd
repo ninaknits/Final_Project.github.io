@@ -156,25 +156,21 @@ ggplot() +
 
 ## How to Read the Dashboard
 
-At the top of the [dashboard](https://wil-cao.shinyapps.io/detainmenttrend/) is a month slider covering October 2022 to July 2026 (46 months). Dragging the slider or pressing play switches all four charts to the selected month. Below the slider, one sentence gives the number of people ICE held on an average day that month and the number of people newly booked into detention.
+The shiny [dashboard](https://wil-cao.shinyapps.io/detainmenttrend/) is meant for the user to visualize how demographic, and spatial trends vary over time by allowing the user to pick a month within the time period October 2022 and July 2026 via a slider function. It is split into 3 sections: 
 
 ### Map of detention facilities
 
-Each circle is an ICE detention facility, placed by its latitude and longitude. Circle size shows the **average daily population**: how many people the facility held on an average day that month. All months use the same size scale, so circles can be compared across months.
-
-Hovering over a circle shows the facility name, city and state, average daily population, and the change from the previous month. An upward triangle means an increase of more than 10%, a downward triangle a decrease of more than 10%, and a dash a change within 10% in either direction. Facilities that held fewer than 5 people on an average day in the previous month are not compared.
-
-State colors show election results (blue for Democratic, red for Republican). Each month uses the most recent election before it: the 2020 presidential election for October and November 2022, the statewide total vote in the 2022 U.S. House elections for December 2022 to November 2024, and the 2024 presidential election for December 2024 onward. Because people are often transferred to facilities in other states, a facility's state is not necessarily where people were arrested. State colors are background information only.
+First, we wanted to give users a geographic overview of the detention centre populations. We have a map of the US with the states coloured as red or blue according to that state’s political leaning. Then, all the detention centres are represented by a grey circle, the size of which denotes the **number of detainees** at each time point which is controlled by the timeline ‘slider’ at the top of the page. A pop-up window also appears with the specific numbers when you hover your mouse over each location. 
 
 ### Trend lines
 
-The top panel shows the number of people **newly booked into detention** each month. Each detention is counted once, even if the person was moved between facilities. The bottom panel shows the average age of people newly booked in. The orange point marks the selected month and the dashed line marks January 20, 2025. The lines cover the whole study period and do not change with the slider.
+Then we wanted to check what the data says when there seems to be an increased number of news reports of detainment and also increased detainment of children. So in the top right corner we have trends across the whole population of detainees over time in line plots. The orange dot on the graph corresponds to the user’s input on the slider. The top highlights the number of individuals newly booked and and then the mean age of those detained each month. 
 
-### Sex and criminal record
+### Demography Plots
 
-Two stacked bars, each adding up to 100%, show the makeup of people newly booked in during the selected month: by sex (people with sex recorded as unknown, a very small number, are left out) and by criminal record (no conviction, nonviolent conviction, or violent conviction). Each segment shows its percentage and number of people. Segments too narrow for a label are labeled to the right of the bar. Criminal record reflects convictions recorded in the ICE data; "no conviction" does not mean a person had no pending charges.
+The final plots show demographic information to further describe our population (sex & citizenship) as well as the proportion of criminally convicted individuals amongst the detainees. The last part specifically checks for frequent claims of higher rates of convicted criminals amongst the detained population. This is shown as percentages in the bar graphs and pie charts for sex, criminal convictions and citizenship of the detained population displayed. 
 
-### Country of citizenship
+Two stacked bars, each adding up to 100%, show the makeup of people newly booked in during the selected month: by sex (people with sex recorded as unknown, a very small number, are left out) and by criminal record (no conviction, nonviolent conviction, or violent conviction). Criminal record reflects convictions recorded in the ICE data; "no conviction" does not mean a person had no pending charges.
 
 The pie chart shows the countries of citizenship of people newly booked in during the selected month: the top 10 countries over the whole study period plus all others. The top 10 stay the same every month, so each country keeps its position and color. The share of "Other" ranges from about `r round(min(country$pct[country$country == "Other"]))`% to `r round(max(country$pct[country$country == "Other"]))`% depending on the month.
 
