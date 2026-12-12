@@ -28,8 +28,8 @@ comma <- function(x) format(round(x), big.mark = ",", trim = TRUE)
 <div class="subtitle">An Analysis of ICE Detentions In Their Political Context (2022&ndash;2026)</div>
 <div class="divider"></div>
 <div class="byline">
-<b>Athena Li</b> &middot; <b>Qixuan Cao</b> &middot; <b>Diego Antonio Quintana Licona</b> &middot;
-<b>Sania Sheifuddin</b> &middot; <b>Nina Knitowski</b>
+<b>al4922</b> &middot; <b>qc2385</b> &middot; <b>daq2107</b> &middot;
+<b>sm5975</b> &middot; <b>nck2132</b>
 </div>
 <div class="actions">
 <a class="btn-brass" href="https://wil-cao.shinyapps.io/detainmenttrend/" target="_blank">Explore the dashboard</a>
@@ -102,8 +102,8 @@ When the video is ready, replace the placeholder above with (use the YouTube "em
 
 ## Data Sources
 
-* **ICE detention records:** individual-level data obtained through Freedom of Information Act requests and litigation, and processed by the [Deportation Data Project](https://deportationdata.org/data/processed/ice.html).
-* **Election results:** state-level results of the 2020 and 2024 presidential elections and the 2022 U.S. House elections, compiled by our team.
+* **ICE Detention Records:** Individual-level data obtained through Freedom of Information Act requests and litigation, and processed by the [Deportation Data Project](https://deportationdata.org/data/processed/ice.html).
+* **Election Results:** State-level results of the 2020 and 2024 presidential elections and the 2022 U.S. House elections, compiled by our team.
 
 Details on data cleaning and methods are in the [report](report.html). All code is in our [GitHub repository](https://github.com/ninaknits/Final_Project.github.io).
 

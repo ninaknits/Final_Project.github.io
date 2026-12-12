@@ -61,7 +61,7 @@ theme_site <- function(base_size = 12) {
 }
 ```
 
-We focused on evaluating how prolonged detention, greater than 90 days, changed before and after Trump’s second presidential term (beginning in January 2025) and which characteristics are associated with prolonged detention.
+Part 2 focuses on evaluating how prolonged detention, greater than 90 days, changed before and after Trump’s second presidential term (beginning in January 2025) and which characteristics are associated with prolonged detention from **October 1, 2022 to March 10, 2025**. 
 
 <div class="callout">
 <div class="kicker">Interactive dashboard</div>
