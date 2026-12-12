@@ -171,11 +171,22 @@ detention_regression_cleaned =
     
     # To keep the regression simplified, we also recategorized country of citizenship
     # to encompassing categories:
-    citizenship_group = factor(citizenship_country, levels = c(
-      "Mexico",
-      "Central America",
-      "South America",
-      "Caribbean and Other")))
+    
+    citizenship_group = case_when(is.na(citizenship_country) ~ NA_character_,
+      citizenship_country == "MEXICO" ~ "Mexico",
+      citizenship_country %in% c(
+        "BELIZE", "COSTA RICA", "EL SALVADOR", "GUATEMALA",
+        "HONDURAS", "NICARAGUA", "PANAMA"
+      ) ~ "Central America",
+      citizenship_country %in% c(
+        "ARGENTINA", "BOLIVIA", "BRAZIL", "CHILE", "COLOMBIA",
+        "ECUADOR", "GUYANA", "PARAGUAY", "PERU", "SURINAME",
+        "URUGUAY", "VENEZUELA"
+      ) ~ "South America",
+      TRUE ~ "Caribbean and Other"),
+    
+    # Establishing Mexico as our reference category:
+    citizenship_group = fct_relevel(citizenship_group, "Mexico"))
   
 
 # Now that we cleaned and transformed the variables of interest, so
@@ -447,7 +458,3 @@ write_rds(results, output_path)
 
 
 # The End :) (of Part 2 at least)
-
-
-
-#### still fixing asliushcn
