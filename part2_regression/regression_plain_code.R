@@ -147,8 +147,6 @@ detention_regression_cleaned =
     # detention (90+ days) and 0 corresponds to less than 90 days:
     prolonged_detention = as.numeric(detention_days >= prolonged),
     
-    #### Need to check with team
-    
     # Given right-skewness of detention duration data, we create a log-transformed
     # version of this variable for EDA and viz. We add 1 to account for observations
     # with a duration of 0 days:
@@ -162,7 +160,6 @@ detention_regression_cleaned =
       "2 Pending Criminal Charges" ~ "Pending Charges",
       "3 Other Immigration Violator" ~ "Other Immigration Violator"),
     
-    ##### Double check we are good with reference categories:
     
     # Now, grabbing from our Strings and Factors and Linear Models lectures, we 
     # can use 'fct_relevel()' to establish the reference categories for the regression:
@@ -185,7 +182,8 @@ detention_regression_cleaned =
       ) ~ "South America",
       TRUE ~ "Caribbean and Other"),
     
-    # Establishing Mexico as our reference category:
+    # Establishing Mexico as our reference category.Mexico was chosen as the reference
+    # category since it is the nationality with the highest number of detainees overall:
     citizenship_group = fct_relevel(citizenship_group, "Mexico"))
   
 
@@ -322,12 +320,10 @@ detention_coefficients =
 # regression example from class, 'add_predictions()' gives us the predictions in log-odds scale, 
 # so we need to use the inverse logit to convert them into the probabilities of prolonged detention:
 
-#### double check this part
-
 detention_predictions =
   detention_test %>%
   add_predictions(detention_regression) %>%
-  mutate(pred = boot::inv.logit(pred))
+  mutate(pred = boot::inv.logit(pred)) #'boot' allows us to obtain the probabilities
 
 # Before evaluating our model's predictive performance, we get the proportion of
 # prolonged detention stays in the training data. We can use this as a baseline for
@@ -351,7 +347,7 @@ detention_performance =
             observed_pct = 100*mean(prolonged_detention),
             predicted_pct = 100*mean(pred))
 
-###### Maybe we can delete this? What do we think team?
+###### Maybe we can delete this? Let's see how crowded the landing page looks and then we choose.
 
 # Creating a function to obtain the observed and predicted percentages of prolonged
 # detention across different population characteristics for our Shiny dashboard:
@@ -390,8 +386,6 @@ detention_groups =
       agg_groups("Gender"))
 
 # Note that these percentages correspond to the actual composition of the testing data within each group
-
-###### I think we should keep this to have a visual similar like we did in HW 6
 
 # As an additional way to visualize our model's predictive powe, we compare the distribution of
 # predicted probabilities between observations that experienced prolonged detention and those that did not:
