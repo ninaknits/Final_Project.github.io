@@ -110,9 +110,9 @@ Details on data cleaning and methods are in the [report](report.html). All code 
 ## Team
 
 <ul class="team">
-<li>Athena Li <span>(al4922)</span></li>
-<li>Qixuan Cao <span>(qc2385)</span></li>
-<li>Diego Antonio Quintana Licona <span>(daq2107)</span></li>
-<li>Sania Sheifuddin <span>(sm5975)</span></li>
-<li>Nina Knitowski <span>(nck2132)</span></li>
+<li> <span> al4922 </span></li>
+<li> <span> qc2385 </span></li>
+<li> <span> daq2107</span></li>
+<li> <span> sm5975 </span></li>
+<li> <span> nck2132 </span></li>
 </ul>
