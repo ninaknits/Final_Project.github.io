@@ -25,7 +25,7 @@ comma <- function(x) format(round(x), big.mark = ",", trim = TRUE)
 <div class="hero">
 <div class="eyebrow">Immigration detention in the United States</div>
 <h1>What Happens After They Are Gone?</h1>
-<div class="subtitle">An Analysis of ICE Detentions in Their Political Context (2022&ndash;2026)</div>
+<div class="subtitle">An Analysis of ICE Detentions In Their Political Context (2022&ndash;2026)</div>
 <div class="divider"></div>
 <div class="byline">
 <b>Athena Li</b> &middot; <b>Qixuan Cao</b> &middot; <b>Diego Antonio Quintana Licona</b> &middot;
