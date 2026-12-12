@@ -570,6 +570,74 @@ model_coefficients %>%
   arrange(odds_ratio)
 ```
 
+## Cross-validation
+
+```{r cross-validation}
+# Added: just like in Homework 6, we repeat the training/testing split 100 times
+# (Monte Carlo cross-validation) and compute the RMSE of each model in every split.
+# This gives a distribution of RMSE values for each model instead of a single number.
+# We compare three models:
+#   Baseline:    no predictors (everyone gets the share of prolonged detention in the training data)
+#   Policy only: the pre/post Trump administration period only
+#   Full model:  policy period, age, sex, citizenship group, and criminality
+# The cross-validation uses its own seed, so the main split above is not affected.
+
+set.seed(2025)
+
+cv_splits = crossv_mc(detention_model_df, n = 100, test = 0.2)
+
+# RMSE between the observed outcome (0/1) and the predicted probability:
+rmse_prob = function(observed, predicted) sqrt(mean((observed - predicted)^2))
+
+cv_one_split = function(train_resample, test_resample) {
+  train = as_tibble(train_resample)
+  test = as_tibble(test_resample)
+
+  policy_fit = glm(prolonged_detention ~ trump, data = train, family = binomial())
+  full_fit = glm(prolonged_detention ~ age_10 + gender + citizenship_group + criminality + trump,
+                 data = train, family = binomial())
+
+  tibble(
+    baseline = rmse_prob(test$prolonged_detention, mean(train$prolonged_detention)),
+    policy_only = rmse_prob(test$prolonged_detention, predict(policy_fit, newdata = test, type = "response")),
+    full_model = rmse_prob(test$prolonged_detention, predict(full_fit, newdata = test, type = "response")))
+}
+
+cv_rmse =
+  cv_splits %>%
+  mutate(results = map2(train, test, cv_one_split)) %>%
+  select(.id, results) %>%
+  unnest(results) %>%
+  pivot_longer(-.id, names_to = "model", values_to = "rmse") %>%
+  mutate(model = factor(model,
+                        levels = c("baseline", "policy_only", "full_model"),
+                        labels = c("Baseline", "Policy Only", "Full Model")))
+
+# Summary of the 100 RMSE values for each model:
+cv_rmse %>%
+  group_by(model) %>%
+  summarize(mean_rmse = mean(rmse), min_rmse = min(rmse), max_rmse = max(rmse))
+
+# Violin plot of the RMSE distributions:
+cv_rmse_fig =
+  cv_rmse %>%
+  ggplot(aes(x = model, y = rmse, fill = model)) +
+  geom_violin(alpha = 0.6, color = "#13233a") +
+  geom_boxplot(width = 0.08, fill = "white", outlier.shape = NA, color = "#13233a") +
+  scale_fill_manual(values = c("#b3b3b3", "#a8834a", "#13233a")) +
+  labs(
+    title = "Prediction Error Across 100 Cross-Validation Splits",
+    subtitle = "Lower RMSE indicates better predictive performance",
+    x = "Regression Model",
+    y = "Root Mean Squared Error (RMSE)") +
+  theme_minimal() +
+  theme(legend.position = "none")
+
+cv_rmse_fig
+
+ggsave("../data_processed/cv_rmse_fig.png", plot = cv_rmse_fig, width = 8, height = 5)
+```
+
 ## Save the results
 
 ```{r save}
@@ -592,6 +660,7 @@ results =
     model_coefficients = model_coefficients, # Added
     model_performance = model_performance, # Added
     model_calibration = model_calibration, # Added
+    cv_rmse = cv_rmse, # Added
     first_date = first_date,
     last_admission = last_admission,
     data_cutoff = data_cutoff,
