@@ -52,7 +52,7 @@ Part 1 describes how ICE detention changed from **October 2022 to July 2026**: h
 
 <div class="callout">
 <div class="kicker">Interactive dashboard</div>
-<h3> Explore Spatial and Temporal Detention Trends More </h3>
+<h3> Explore Spatial and Temporal Detention Trends Yourself </h3>
 <p>Move the month slider (or press play) to watch the map, trend lines, bar chart, and pie chart change together. Hover over any facility on the map for additional details.</p>
 <a class="btn-brass" href="https://wil-cao.shinyapps.io/detainmenttrend/" target="_blank">Open the dashboard in a new tab</a>
 </div>
