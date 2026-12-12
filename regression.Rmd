@@ -78,7 +78,7 @@ Among people booked into ICE detention, were the odds of **prolonged detention (
 
 We used a 50% random sample of ICE detention stays from the [Deportation Data Project](https://deportationdata.org/data/processed/ice.html). It is important to note that this data file, although from the same source as part 1, has an earlier end period of March 10, 2026. The unit of observation is the individual detainee booking record, which includes book-in and book-out dates used to calculate length of stay.
 
-**Who is included?** People booked in from `r date_label(r$first_date)` to `r date_label(r$last_admission)`. The last date is 90 days before the March 10, 2026 (the last day included in the data), so everyone could be followed for at least 90 days. Detainees without a book-out date as of March 10, 2026, had been held for at least 90 days by that date and were classified as experiencing prolonged detention rather than being excluded. We excluded a small number of records with gender recorded as unknown.
+**Who is included?** Individuals booked in from `r date_label(r$first_date)` to `r date_label(r$last_admission)`. The data runs through March 10, 2026, so ending bookings 90 days earlier means every person could be observed for at least 90 days. As a result, anyone still detained on March 10, 2026, had already been held for 90 days or more and was counted as a prolonged detention. We excluded a small number of records with gender recorded as unknown.
 
 ```{r flow-table}
 r$flow |>
