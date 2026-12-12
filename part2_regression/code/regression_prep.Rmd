@@ -1,16 +1,33 @@
+---
+title: "Part 2: Regression Analysis, Data Preparation"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+---
 
+This file cleans the ICE detention data, fits the logistic regression models, and saves the results to `part2_regression/data_processed/regression_results.rds`. The website page and the Shiny app read that file, so they do not need the original data.
+
+```{r setup, message = FALSE}
 # First and foremost, let's load the necessary libraries for our analysis:
 
 library(tidyverse) # For our data manipulation and visualization
 library(lubridate) # For working with dates
 library(modelr) # For evaluating the predictive performance of our regression
 
+knitr::opts_chunk$set(message = FALSE, warning = FALSE)
+
 # Creating output path
 # to remain consistent with process my teammates used for Part 1:
 
-output_path = "part2_regression/regression_shiny/regression_results.rds" 
+# Changed: paths are relative to this file (part2_regression/code/)
+output_path = "../data_processed/regression_results.rds"
+app_path = "../regression_shiny/regression_results.rds" # copy for the Shiny app
+```
 
+## Time frame
 
+```{r time-frame}
 # Establishing the time frame for the regression analysis:
 
 # Given that the dataset has information through March 2026,
@@ -19,10 +36,10 @@ output_path = "part2_regression/regression_shiny/regression_results.rds"
 first_date = ymd("2022-10-01")
 data_cutoff = ymd("2026-03-10")
 
-# For the purposes of the analysis, we dividedour observations into two periods
+# For the purposes of the analysis, we divided our observations into two periods
 # based on the admission date:
 
-period_cutoff = ymd("2025-01-01")
+period_cutoff = ymd("2025-01-20") # Changed: inauguration day, same as Part 1
 
 # Again, for the purposes of a simpler analysis, we decided to do a logistic regression, so
 # we set a threshold of 90 days to determine what would be considered a
@@ -30,25 +47,28 @@ period_cutoff = ymd("2025-01-01")
 
 prolonged = 90
 
-last_admission = data_cutoff - days(prolonged)
-
 # Given the prolonged cutoff, we want to make sure that the observations included
-# in the analysis had at least 90 days of potential follow-up before the data 
+# in the analysis had at least 90 days of potential follow-up before the data
 # cut-off date:
 
 last_admission = data_cutoff - days(prolonged)
+```
 
-# Now we load the actual ICE detention data. Given the very big size of the original 
-# data set, we can make use of the 'col_select' argument within the read_csv() function 
+## Load the data
+
+```{r load}
+# Now we load the actual ICE detention data. Given the very big size of the original
+# data set, we can make use of the 'col_select' argument within the read_csv() function
 # to only import the variables of interest:
 
 detention_regression_df =
   read_csv(
-    "FinalProject_Data/detention_stays_half.csv.gz",
+    "../data/detention_stays_half.csv.gz",
     # Selecting the variables we are interested in:
     col_select = c(detention_days, age, gender, citizenship_country,
-                   book_in_criminality, book_in, book_out)) %>%
-  
+                   book_in_criminality, book_in, book_out),
+    show_col_types = FALSE) %>%
+
   # Specifying the data types for our variables to make sure that our dates
   # and numerical variables are read correctly:
   mutate(
@@ -61,19 +81,23 @@ detention_regression_df =
     book_out = as_datetime(book_out),
     admission_date = as_date(book_in),
     release_date = as_date(book_out),
-    
-    # In order to keep the regression analysis simple, we are interested
-    # in comparing the odds of prolonged detention before January 2025and after 
-    # January 2025 (i.e., when Trump took office). We can use 'case_when()' to create 
-    # this new categorical variable based on the date of admission:
-    
-    trump = case_when(
-      admission_date < period_cutoff ~ "Pre-Trump",
-      admission_date >= period_cutoff ~ "Post-Trump"),
-    
-    # Establishing the pre-Trump period as our reference category:
-    trump = fct_relevel(trump, "Pre-Trump"))
 
+    # In order to keep the regression analysis simple, we are interested
+    # in comparing the odds of prolonged detention before and after
+    # January 20, 2025 (i.e., when Trump took office). We can use 'case_when()' to create
+    # this new categorical variable based on the date of admission:
+
+    trump = case_when(
+      admission_date < period_cutoff ~ "pre_trump_admin",
+      admission_date >= period_cutoff ~ "post_trump_admin"),
+
+    # Establishing the pre-Trump period as our reference category:
+    trump = fct_relevel(trump, "pre_trump_admin"))
+```
+
+## Missing data
+
+```{r missing}
 # As we discussed during our meeting with Prof. Goldsmith, it is important to understand
 # not only how much missing data we have, but also whether there are any patterns in the missing
 # values of our observations. Therefore, we did a quick look at the missing values between Trump periods:
@@ -88,19 +112,20 @@ missing_by_trump =
     pct_missing_citizenship = 100*mean(is.na(citizenship_country))
   )
 
+missing_by_trump
 
 # Now, just like we did in Homework 6 we can use of summarize() and across() to
 # count the number of missing observations for each of our variables of interest:
 
 missing_overall =
   detention_regression_df %>%
-  select(detention_days, age, gender, citizenship_country,book_in_criminality,
-         trump, book_in, book_out) %>% 
+  select(detention_days, age, gender, citizenship_country, book_in_criminality,
+         trump, book_in, book_out) %>%
 
   # Recall that is.na() gives us a Boolean evaluation, so we can simply sum these
   # values to obtain the number of missing values:
-  summarize( across(everything(), \(x) sum(is.na(x)))) %>%
-  
+  summarize(across(everything(), \(x) sum(is.na(x)))) %>%
+
   # Using pivot_longer() to make our resulting data frame easier to visualize:
   pivot_longer(
     everything(),
@@ -111,15 +136,20 @@ missing_overall =
   mutate(
     pct_missing = 100*(n_missing)/nrow(detention_regression_df)
   ) %>%
-  
+
   # Ordering our variables from the highest to the lowest
-  # percentage ofmissingness:
+  # percentage of missingness:
   arrange(desc(pct_missing))
 
+missing_overall
 
 # Note that an observation classified by ICE as 'Unknown' is not the same as a missing
 # value in the data!
+```
 
+## Clean the data
+
+```{r clean}
 # After that initial inspection, we can clean the actual regression data set:
 
 # Given our definition of prolonged detention (90 days or more), we first restrict our
@@ -129,46 +159,57 @@ eligible =
   detention_regression_df %>%
   filter(admission_date >= first_date, admission_date <= last_admission)
 
-# Now, we apply the inclusiono criteria:
+# Now, we apply the inclusion criteria:
 detention_regression_cleaned =
   eligible %>%
-  # For the purposes of this analysis, we only look at the completed detention stays
-  # with a valid detention duration. Missing book-out dates may correspond to individuals
-  # who were still being detained when the data was collected. Thus, excluding these observations
-  # is a limitation of our analysis that we need to acknowledge:
-  filter(!is.na(book_out),
-         release_date <= data_cutoff,
-         release_date >= admission_date,
-         !is.na(detention_days),
-         detention_days >= 0) %>%
+  # Changed: we keep stays that were still ongoing at the data cut-off (missing book-out).
+  # Everyone here was admitted at least 90 days before the cut-off, so an ongoing stay
+  # has already lasted 90+ days and counts as prolonged. Dropping them would remove
+  # prolonged stays, mostly from the post-Trump period.
+  # For completed stays, we still require a valid detention duration:
+  filter(is.na(book_out) |
+           (release_date >= admission_date & !is.na(detention_days) & detention_days >= 0),
+         gender != "Unknown") %>% # Changed: only a handful of records, too few to estimate
   mutate(
-    
-    # Creating binary outcome, just like in Homework 6. 1 corresponds to prolonged 
+    gender = droplevels(gender),
+
+    # Creating binary outcome, just like in Homework 6. 1 corresponds to prolonged
     # detention (90+ days) and 0 corresponds to less than 90 days:
-    prolonged_detention = as.numeric(detention_days >= prolonged),
-    
+    # Changed: ongoing stays (or stays ending after the cut-off) count as prolonged
+    prolonged_detention = as.numeric(
+      is.na(book_out) | release_date > data_cutoff | detention_days >= prolonged),
+
+    # Changed: for ongoing stays, days observed up to the cut-off (a lower bound).
+    # Used only for the descriptive tables below:
+    days_observed = if_else(
+      is.na(book_out),
+      as.numeric(difftime(as_datetime(data_cutoff), book_in, units = "days")),
+      detention_days),
+
     # Given right-skewness of detention duration data, we create a log-transformed
     # version of this variable for EDA and viz. We add 1 to account for observations
     # with a duration of 0 days:
-    log_detention_days = log(detention_days + 1),
+    log_detention_days = log(days_observed + 1),
+
+    # Changed: age in 10-year units, so the odds ratio is per 10 years of age
+    age_10 = age / 10,
 
     # Relabeling the criminality classifications provided by ICE
-    # using the 'case_match()' function. Using same nanming convention as df:
+    # using the 'case_match()' function. Using same naming convention as df:
     criminality = case_match(
       book_in_criminality,
       "1 Convicted Criminal" ~ "Convicted Criminal",
       "2 Pending Criminal Charges" ~ "Pending Charges",
       "3 Other Immigration Violator" ~ "Other Immigration Violator"),
-    
-    
-    # Now, grabbing from our Strings and Factors and Linear Models lectures, we 
+
+    # Now, grabbing from our Strings and Factors and Linear Models lectures, we
     # can use 'fct_relevel()' to establish the reference categories for the regression:
-    criminality = fct_relevel( criminality, "Other Immigration Violator"),
+    criminality = fct_relevel(criminality, "Other Immigration Violator"),
     gender = fct_relevel(gender, "Male"),
-    
+
     # To keep the regression simplified, we also recategorized country of citizenship
     # to encompassing categories:
-    
+
     citizenship_group = case_when(is.na(citizenship_country) ~ NA_character_,
       citizenship_country == "MEXICO" ~ "Mexico",
       citizenship_country %in% c(
@@ -181,23 +222,26 @@ detention_regression_cleaned =
         "URUGUAY", "VENEZUELA"
       ) ~ "South America",
       TRUE ~ "Caribbean and Other"),
-    
-    # Establishing Mexico as our reference category.Mexico was chosen as the reference
+
+    # Establishing Mexico as our reference category. Mexico was chosen as the reference
     # category since it is the nationality with the highest number of detainees overall:
     citizenship_group = fct_relevel(citizenship_group, "Mexico"))
-  
 
 # Now that we cleaned and transformed the variables of interest, so
 # we can create the final data frame that we will use for the regression.
-# Please note that we are only dropping missing observations AFTER selecting the 
+# Please note that we are only dropping missing observations AFTER selecting the
 # variables included in our proposed model:
-    
-    detention_model_df =
-      detention_regression_cleaned %>%
-      select(prolonged_detention, age, gender, citizenship_group, criminality, trump) %>%
-      drop_na()
 
-# To better understand how the inclusioncriteria choices affected the number of
+detention_model_df =
+  detention_regression_cleaned %>%
+  select(prolonged_detention, age_10, gender, citizenship_group, criminality, trump) %>%
+  drop_na()
+```
+
+## Sample size
+
+```{r flow}
+# To better understand how the inclusion criteria choices affected the number of
 # observations in our final analytical sample, we documented the observations for each
 # of the stages of data cleaning thus far:
 
@@ -213,25 +257,30 @@ choices =
 choices %>%
   knitr::kable(
     caption = "Sample Size Across Data Cleaning Stages",
-    col.names = c("Original Records", "Eligible Records", "Completed Stays", "Analytical Sample"),
+    col.names = c("Original Records", "Eligible Records", "Valid Stays", "Analytical Sample"),
     format.args = list(big.mark = ","),
     align = "c") %>%
   kableExtra::kable_styling(full_width = FALSE)
+```
 
+## Descriptive statistics
+
+```{r eda}
 # Before jumping directly into the regression, we thought it would be interesting to
 # look at some descriptive statistics regarding detention duration across ICE's criminality
 # classifications.
 
 # We use the same complete-case analytical population that we eventually use in our regression
 # so that our EDA and regression results are based on the same group of observations:
+# Changed: days_observed instead of detention_days, so ongoing stays are included
 
 detention_eda =
   detention_regression_cleaned %>%
-  drop_na( age, gender, citizenship_group, criminality, trump) %>%
+  drop_na(age_10, gender, citizenship_group, criminality, trump) %>%
   group_by(criminality) %>%
   summarize(n_obs = n(),
-    mean_days = mean(detention_days),
-    median_days = median(detention_days),
+    mean_days = mean(days_observed),
+    median_days = median(days_observed),
     prolonged_pct = 100 * mean(prolonged_detention)
   )
 
@@ -243,20 +292,24 @@ detention_eda
 
 detention_eda_trump =
   detention_regression_cleaned %>%
-  drop_na( age, gender, citizenship_group, criminality, trump) %>%
+  drop_na(age_10, gender, citizenship_group, criminality, trump) %>%
   group_by(trump) %>%
   summarize(n_obs = n(),
-            mean_days = mean(detention_days),
-            median_days = median(detention_days),
+            mean_days = mean(days_observed),
+            median_days = median(days_observed),
             prolonged_pct = 100 * mean(prolonged_detention)
   )
 
 # Visualizing:
 
 detention_eda_trump
+```
 
-# Since we want our regression analysis to evaluate how well our proposed model 
-# performs at prediction (shoutout to Athena's ML background),we divided our data frame
+## Training and testing split
+
+```{r split}
+# Since we want our regression analysis to evaluate how well our proposed model
+# performs at prediction (shoutout to Athena's ML background), we divided our data frame
 # into training and testing data, following the same thought process covered in the Cross-Validation lecture
 # However, given the big size of our data set and the fact that we are only interested in evaluating one
 # regression model (although we make more in Shiny), we performed a single training and testing split rather
@@ -284,11 +337,15 @@ detention_test =
   detention_split %>%
   filter(test_set) %>%
   select(-test_set)
+```
 
-# Now that we have established our final analytical data frame and separated our 
+## Main model
+
+```{r main-model}
+# Now that we have established our final analytical data frame and separated our
 # training and testing data, we can finally move into running our proposed regression! (OMG)
 
-# Given that our outcome of interest is binary (i.e., whether or not a detention stay lasted 
+# Given that our outcome of interest is binary (i.e., whether or not a detention stay lasted
 # 90 days or more), we can follow a very similar approach to the one we used in Homework 6
 # for the Washington Post homicide data:
 
@@ -296,7 +353,7 @@ detention_test =
 
 detention_regression =
   glm(
-    prolonged_detention ~ age + gender + citizenship_group + criminality + trump,
+    prolonged_detention ~ age_10 + gender + citizenship_group + criminality + trump,
     data = detention_train,
     family = binomial())
 
@@ -312,12 +369,18 @@ detention_coefficients =
     conf_high = exp(estimate+1.96 * std.error)) %>%
   select(term, odds_ratio, conf_low, conf_high, p.value)
 
+detention_coefficients
+
 # Odds ratios represent associations adjusted for the other variables included in the model,
 # NOT directly establishing causality.
+```
 
+## Prediction performance
+
+```{r performance}
 # Now, grabbing from Linear Models and Cross-Validation lectures, we use the fitted regression
 # model to obtain predictions for the observations in our testing data set. Just like the logistic
-# regression example from class, 'add_predictions()' gives us the predictions in log-odds scale, 
+# regression example from class, 'add_predictions()' gives us the predictions in log-odds scale,
 # so we need to use the inverse logit to convert them into the probabilities of prolonged detention:
 
 detention_predictions =
@@ -327,14 +390,14 @@ detention_predictions =
 
 # Before evaluating our model's predictive performance, we get the proportion of
 # prolonged detention stays in the training data. We can use this as a baseline for
-# comparison. Thinking of it as askiing:
+# comparison. Thinking of it as asking:
 # What would our prediction error be if we assigned every observation the same
 # probability, without taking any of its characteristics into account?
 
 baseline_probability = mean(detention_train$prolonged_detention)
 
 # As discussed during the Cross-Validation lecture, RMSE allows us to evaluate the accuracy of
-# our predictions (and we want to know this). In this case, we calculate RMSE directl since we want
+# our predictions (and we want to know this). In this case, we calculate RMSE directly since we want
 # to compare the observed binary outcomes to predicted probabilities (not log odds). A lower RMSE
 # corresponds to better prediction accuracy:
 
@@ -347,10 +410,13 @@ detention_performance =
             observed_pct = 100*mean(prolonged_detention),
             predicted_pct = 100*mean(pred))
 
-###### Maybe we can delete this? Let's see how crowded the landing page looks and then we choose.
+detention_performance
+```
 
-# Creating a function to obtain the observed and predicted percentages of prolonged
-# detention across different population characteristics for our Shiny dashboard:
+## Observed and predicted percentages by group
+
+```{r groups}
+###### Maybe we can delete this? Let's see how crowded the landing page looks and then we choose.
 
 # Creating a function to obtain the observed and predicted percentages of prolonged
 # detention across different population characteristics for our Shiny dashboard:
@@ -386,8 +452,12 @@ detention_groups =
       agg_groups("Gender"))
 
 # Note that these percentages correspond to the actual composition of the testing data within each group
+```
 
-# As an additional way to visualize our model's predictive powe, we compare the distribution of
+## Distribution of predicted probabilities
+
+```{r violin}
+# As an additional way to visualize our model's predictive power, we compare the distribution of
 # predicted probabilities between observations that experienced prolonged detention and those that did not:
 
 det_pred_fig =
@@ -416,12 +486,92 @@ det_pred_fig
 # Saving:
 
 ggsave(
-  "part2_regression/regression_shiny/det_pred_fig.png",
+  "../data_processed/det_pred_fig.png",
   plot = det_pred_fig,
   width = 8,
   height = 5
 )
 
+# Changed: a random sample of test-set predictions, so the website can redraw this figure
+pred_sample =
+  detention_predictions %>%
+  slice_sample(n = 20000) %>%
+  select(prolonged_detention, pred)
+```
+
+## Models for the Shiny app
+
+```{r all-models}
+# Added: the Shiny app lets users choose which covariates to include.
+# The policy period (trump) is always included. The other four covariates are optional,
+# so there are 2^4 = 16 models. All models use the same training and testing split.
+
+optional_covariates = c("age_10", "gender", "citizenship_group", "criminality")
+
+covariate_sets =
+  map(0:4, \(k) combn(optional_covariates, k, simplify = FALSE)) %>%
+  flatten()
+
+fit_one_model = function(covariates) {
+
+  model_id = if (length(covariates) == 0) "none" else paste(covariates, collapse = "+")
+
+  fit = glm(
+    reformulate(c("trump", covariates), response = "prolonged_detention"),
+    data = detention_train,
+    family = binomial())
+
+  coefficients =
+    broom::tidy(fit) %>%
+    mutate(odds_ratio = exp(estimate), conf_low = exp(estimate - 1.96 * std.error),
+           conf_high = exp(estimate + 1.96 * std.error),
+           model_id = model_id) %>%
+    select(model_id, term, odds_ratio, conf_low, conf_high, p.value)
+
+  z = predict(fit, newdata = detention_test) # linear predictor (log odds)
+  pred = boot::inv.logit(z)
+
+  performance = tibble(
+    model_id = model_id,
+    age_10 = "age_10" %in% covariates,
+    gender = "gender" %in% covariates,
+    citizenship_group = "citizenship_group" %in% covariates,
+    criminality = "criminality" %in% covariates,
+    rmse = sqrt(mean((detention_test$prolonged_detention - pred)^2)),
+    baseline_rmse = sqrt(mean((detention_test$prolonged_detention - baseline_probability)^2)))
+
+  # Added: for the S-curve, group the testing data into 10 groups by z and get the
+  # observed share of prolonged detention in each group
+  calibration =
+    tibble(z = z, prolonged_detention = detention_test$prolonged_detention) %>%
+    mutate(decile = ntile(z, 10)) %>%
+    group_by(decile) %>%
+    summarize(mean_z = mean(z),
+              predicted_pct = 100 * mean(boot::inv.logit(z)),
+              observed_pct = 100 * mean(prolonged_detention),
+              n = n(), .groups = "drop") %>%
+    mutate(model_id = model_id)
+
+  list(coefficients = coefficients, performance = performance, calibration = calibration)
+}
+
+all_models = map(covariate_sets, fit_one_model)
+
+model_coefficients = map_dfr(all_models, "coefficients")
+model_performance = map_dfr(all_models, "performance")
+model_calibration = map_dfr(all_models, "calibration")
+
+# Odds ratio for the policy period in every model:
+model_coefficients %>%
+  filter(term == "trumppost_trump_admin") %>%
+  left_join(model_performance, by = "model_id") %>%
+  select(model_id, odds_ratio, conf_low, conf_high, rmse) %>%
+  arrange(odds_ratio)
+```
+
+## Save the results
+
+```{r save}
 # Lastly, in order to remain consistent with the process my teammates used for Part 1,
 # we can save the results that we need for our regression page in an RDS file. This way,
 # our website will not need to load the original detention data or fit the regression model
@@ -437,6 +587,10 @@ results =
     coefficients = detention_coefficients,
     performance = detention_performance,
     groups = detention_groups,
+    pred_sample = pred_sample, # Added
+    model_coefficients = model_coefficients, # Added
+    model_performance = model_performance, # Added
+    model_calibration = model_calibration, # Added
     first_date = first_date,
     last_admission = last_admission,
     data_cutoff = data_cutoff,
@@ -445,10 +599,10 @@ results =
     prevalence = mean(detention_model_df$prolonged_detention)
   )
 
-
 # And finally, we save our results:
 
 write_rds(results, output_path)
-
+write_rds(results, app_path)
 
 # The End :) (of Part 2 at least)
+```

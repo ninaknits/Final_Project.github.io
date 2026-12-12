@@ -1,0 +1,13 @@
+name: regression-analysis
+title: regression-analysis
+username: wil-cao
+account: wil-cao
+server: shinyapps.io
+hostUrl: https://api.shinyapps.io/v1
+appId: 18633002
+appGuid:
+bundleId: 12937022
+url: https://wil-cao.shinyapps.io/regression-analysis/
+version: 1
+asMultiple: FALSE
+asStatic: FALSE

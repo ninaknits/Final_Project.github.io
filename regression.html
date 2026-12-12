@@ -362,41 +362,246 @@ div.tocify {
 </div>
 
 
-<p>This part examines which characteristics of people booked into ICE
-detention are associated with prolonged detention.</p>
-<div class="placeholder">
-<p><b>In progress</b><br> The regression analysis is being finalized.
-Results will be added to this page.</p>
+<p>This part asks whether people booked into ICE detention after the
+change in administration on January 20, 2025 were more likely to be held
+for a long time, and which characteristics are associated with prolonged
+detention.</p>
+<div class="callout">
+<div class="kicker">
+Interactive dashboard
+</div>
+<h3>
+Choose the predictors yourself
+</h3>
+<p>
+Add or remove age, gender, country of citizenship, and criminality, and
+see how the odds ratios and the prediction error change. The policy
+period is always in the model.
+</p>
+<p><a class="btn-brass" href="https://wil-cao.shinyapps.io/regression-analysis/" target="_blank">Open
+the regression dashboard in a new tab</a></p>
 </div>
 <div id="research-question" class="section level2">
 <h2>Research Question</h2>
-<div class="placeholder">
-<b>Coming soon</b>
-</div>
+<p>Among people booked into ICE detention, were the odds of
+<strong>prolonged detention (90 days or longer)</strong> higher for
+those booked in after January 20, 2025 than for those booked in before,
+after accounting for age, gender, country of citizenship, and criminal
+record?</p>
 </div>
 <div id="data-and-variables" class="section level2">
 <h2>Data and Variables</h2>
-<div class="placeholder">
-<b>Coming soon</b>
-</div>
+<p>We used a 50% random sample of ICE detention stays from the <a
+href="https://deportationdata.org/data/processed/ice.html">Deportation
+Data Project</a>. Each record is one continuous detention. This version
+of the data ends on 三月 -d, 2026, earlier than the data used in Part
+1.</p>
+<p><strong>Who is included.</strong> People booked in from 十月 -d, 2022
+to 十二月 -d, 2025. The last date is 90 days before the end of the data,
+so everyone could be followed for at least 90 days. People still
+detained at the end of the data had therefore already been held for 90
+days or more, and were counted as prolonged detention rather than
+dropped. We excluded a small number of records with gender recorded as
+unknown.</p>
+<table>
+<colgroup>
+<col width="16%" />
+<col width="43%" />
+<col width="16%" />
+<col width="23%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="center">All records</th>
+<th align="center">Booked in during the study window</th>
+<th align="center">Valid stays</th>
+<th align="center">Analytical sample</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="center">543,708</td>
+<td align="center">477,893</td>
+<td align="center">477,767</td>
+<td align="center">477,767</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Outcome (Y).</strong> Prolonged detention: 1 if the stay
+lasted 90 days or longer, 0 otherwise.</p>
+<p><strong>Predictors (X).</strong></p>
+<ul>
+<li><strong>Policy period</strong> (main exposure): booked in before
+January 20, 2025 (reference) or on or after that date</li>
+<li><strong>Age</strong>: continuous, in 10-year units. All ages are
+included (0 to 94), including children detained with their families</li>
+<li><strong>Gender</strong>: male (reference) or female</li>
+<li><strong>Country of citizenship</strong>: Mexico (reference), Central
+America, South America, or Caribbean and other</li>
+<li><strong>Criminality</strong>: ICE’s classification at book-in. Other
+immigration violator (reference), convicted criminal, or pending
+criminal charges</li>
+</ul>
 </div>
 <div id="methods" class="section level2">
 <h2>Methods</h2>
-<div class="placeholder">
-<b>Coming soon</b>
-</div>
+<p>We fit logistic regression models with <code>glm()</code>. The data
+were randomly split into a training set (80%) and a testing set (20%).
+Models were fit on the training set, and odds ratios with 95% confidence
+intervals were obtained by exponentiating the coefficients.</p>
+<p>To check how well the model predicts, we computed the root mean
+squared error (RMSE) between the observed outcome (0 or 1) and the
+predicted probability in the testing set, and compared it with a
+baseline that predicts the same probability (the overall share of
+prolonged detention) for everyone.</p>
+<p>For the dashboard, we fit all 16 combinations of the four covariates,
+always keeping the policy period. All models use the same training and
+testing split.</p>
 </div>
 <div id="results" class="section level2">
 <h2>Results</h2>
-<div class="placeholder">
-<b>Coming soon</b>
+<div id="prolonged-detention-before-and-after-january-20-2025"
+class="section level3">
+<h3>Prolonged detention before and after January 20, 2025</h3>
+<p>13.6% of stays booked in before January 20, 2025 lasted 90 days or
+longer, compared with 18.4% of stays booked in after.</p>
+</div>
+<div id="adjusted-odds-ratios" class="section level3">
+<h3>Adjusted odds ratios</h3>
+<p><img src="regression_files/figure-html/forest-1.png" alt="" width="1350" style="display: block; margin: auto;" /></p>
+<table>
+<colgroup>
+<col width="20%" />
+<col width="37%" />
+<col width="30%" />
+<col width="12%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Predictor</th>
+<th align="left">Level</th>
+<th align="center">Odds ratio (95% CI)</th>
+<th align="center">p-value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Policy period</td>
+<td align="left">Post-Trump administration</td>
+<td align="center">1.51 (1.48 to 1.54)</td>
+<td align="center">&lt; 0.001</td>
+</tr>
+<tr class="even">
+<td align="left">Age</td>
+<td align="left">Age (per 10 years)</td>
+<td align="center">1.09 (1.08 to 1.10)</td>
+<td align="center">&lt; 0.001</td>
+</tr>
+<tr class="odd">
+<td align="left">Gender</td>
+<td align="left">Female</td>
+<td align="center">0.77 (0.75 to 0.79)</td>
+<td align="center">&lt; 0.001</td>
+</tr>
+<tr class="even">
+<td align="left">Citizenship</td>
+<td align="left">Central America</td>
+<td align="center">2.22 (2.15 to 2.28)</td>
+<td align="center">&lt; 0.001</td>
+</tr>
+<tr class="odd">
+<td align="left">Citizenship</td>
+<td align="left">South America</td>
+<td align="center">3.28 (3.17 to 3.39)</td>
+<td align="center">&lt; 0.001</td>
+</tr>
+<tr class="even">
+<td align="left">Citizenship</td>
+<td align="left">Caribbean and other</td>
+<td align="center">8.83 (8.57 to 9.10)</td>
+<td align="center">&lt; 0.001</td>
+</tr>
+<tr class="odd">
+<td align="left">Criminality</td>
+<td align="left">Convicted criminal</td>
+<td align="center">1.80 (1.75 to 1.84)</td>
+<td align="center">&lt; 0.001</td>
+</tr>
+<tr class="even">
+<td align="left">Criminality</td>
+<td align="left">Pending charges</td>
+<td align="center">1.99 (1.94 to 2.05)</td>
+<td align="center">&lt; 0.001</td>
+</tr>
+</tbody>
+</table>
+<p>After adjusting for all other predictors, people booked in after
+January 20, 2025 had <strong>1.51 times the odds</strong> of prolonged
+detention compared with people booked in before (95% CI: 1.48 to
+1.54).</p>
+</div>
+<div id="crude-and-adjusted-estimates" class="section level3">
+<h3>Crude and adjusted estimates</h3>
+<p>Without any covariates, the odds ratio for the policy period is 1.42
+(95% CI: 1.40 to 1.45). Across the 16 models, it ranges from 1.30 to
+1.85, and it is always above 1. The estimate rises most when country of
+citizenship is added. In the testing set, Mexican citizens made up 23%
+of stays before January 20, 2025 and 38% after, and they had the lowest
+odds of prolonged detention. Without adjusting for citizenship, this
+shift toward Mexican citizens partly hides the increase.</p>
+</div>
+<div id="prediction-performance" class="section level3">
+<h3>Prediction performance</h3>
+<p><img src="regression_files/figure-html/violin-1.png" alt="" width="1200" style="display: block; margin: auto;" /></p>
+<p>The full model’s RMSE in the testing set was 0.3450, compared with
+0.3603 for the baseline. Stays that turned out to be prolonged had
+higher predicted probabilities on average, but the two distributions
+overlap a lot. The model improves only slightly on the baseline, so it
+describes group differences well but cannot predict whether a given
+person will be held for 90 days or longer.</p>
 </div>
 </div>
 <div id="interpretation" class="section level2">
 <h2>Interpretation</h2>
-<div class="placeholder">
-<b>Coming soon</b>
+<ul>
+<li>The odds of prolonged detention were higher for people booked in
+after January 20, 2025, and this held in every model we fit.</li>
+<li>Country of citizenship had the strongest association. Compared with
+Mexican citizens, the odds were 8.8 times higher for Caribbean and other
+citizens, 3.3 times higher for South American citizens, and 2.2 times
+higher for Central American citizens.</li>
+<li>People with a criminal conviction or pending charges had higher odds
+than other immigration violators. Women had lower odds than men, and the
+odds rose slightly with age.</li>
+</ul>
+<p>These are associations, not causal effects. The policy period
+captures everything that changed around January 2025, not only federal
+policy.</p>
 </div>
+<div id="limitations" class="section level2">
+<h2>Limitations</h2>
+<ul>
+<li><strong>Different data from Part 1.</strong> The regression uses a
+50% random sample that ends on 三月 -d, 2026, so the post period covers
+only about 11 months of book-ins.</li>
+<li><strong>Timing of exposure.</strong> People are grouped by book-in
+date. Some people booked in shortly before January 20, 2025 spent part
+of their detention after it.</li>
+<li><strong>Missing factors.</strong> The data do not include legal
+representation, asylum claims, or court backlogs, which can affect how
+long people are held.</li>
+<li><strong>Age treated as a straight line.</strong> The model assumes
+the log odds change by the same amount for every 10 years of age.
+Children were rarely held 90 days or longer, so predictions for children
+are likely too high.</li>
+<li><strong>ICE classifications.</strong> Criminality reflects ICE’s
+classification at book-in, not a full criminal history.</li>
+<li><strong>Limited prediction.</strong> The model explains differences
+between groups but predicts individual outcomes poorly.</li>
+</ul>
+<p>The code is in the <code>part2_regression</code> folder of our <a
+href="https://github.com/ninaknits/Final_Project.github.io">GitHub
+repository</a>.</p>
 </div>
 
 <div class="site-footer">

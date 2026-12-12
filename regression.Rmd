@@ -2,29 +2,180 @@
 title: "Part 2: Regression Analysis"
 ---
 
-This part examines which characteristics of people booked into ICE detention are associated with prolonged detention.
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE,
+                      fig.align = "center", dpi = 150, fig.retina = 2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
 
-<div class="placeholder">
-<b>In progress</b><br>
-  The regression analysis is being finalized. Results will be added to this page.
+r <- readRDS("part2_regression/data_processed/regression_results.rds")
+
+navy <- "#13233a"; brass <- "#a8834a"; muted <- "#6b6f76"
+comma <- function(x) format(round(x), big.mark = ",", trim = TRUE)
+fmt_or <- function(d) sprintf("%.2f (95%% CI: %.2f to %.2f)", d$odds_ratio, d$conf_low, d$conf_high)
+date_label <- function(d) format(d, "%B %-d, %Y")
+
+term_info <- tibble::tribble(
+  ~term,                                   ~label,                      ~group,
+  "trumppost_trump_admin",                 "Post-Trump administration", "Policy period",
+  "age_10",                                "Age (per 10 years)",        "Age",
+  "genderFemale",                          "Female",                    "Gender",
+  "citizenship_groupCentral America",      "Central America",           "Citizenship",
+  "citizenship_groupSouth America",        "South America",             "Citizenship",
+  "citizenship_groupCaribbean and Other",  "Caribbean and other",       "Citizenship",
+  "criminalityConvicted Criminal",         "Convicted criminal",        "Criminality",
+  "criminalityPending Charges",            "Pending charges",           "Criminality"
+)
+
+full  <- r$coefficients |> inner_join(term_info, by = "term")
+crude <- r$model_coefficients |> filter(model_id == "none", term == "trumppost_trump_admin")
+policy_full <- full |> filter(term == "trumppost_trump_admin")
+or_of <- function(t) full |> filter(term == t)
+
+eda_t <- r$eda_trump
+pct_pre  <- eda_t$prolonged_pct[eda_t$trump == "pre_trump_admin"]
+pct_post <- eda_t$prolonged_pct[eda_t$trump == "post_trump_admin"]
+
+mex <- r$groups |>
+  filter(dimension == "Country of Citizenship") |>
+  group_by(trump) |> mutate(share = 100 * n / sum(n)) |> ungroup() |>
+  filter(group == "Mexico")
+mex_pre  <- mex$share[mex$trump == "pre_trump_admin"]
+mex_post <- mex$share[mex$trump == "post_trump_admin"]
+
+policy_range <- r$model_coefficients |> filter(term == "trumppost_trump_admin")
+perf <- r$performance
+
+theme_site <- function(base_size = 12) {
+  theme_minimal(base_size = base_size) +
+    theme(text = element_text(color = "#1d2733"),
+          plot.title = element_text(face = "bold", size = base_size + 2, color = navy),
+          plot.subtitle = element_text(color = muted, margin = margin(b = 10)),
+          panel.grid.minor = element_blank(),
+          axis.title = element_text(color = muted),
+          plot.background = element_rect(fill = "white", color = NA))
+}
+```
+
+This part asks whether people booked into ICE detention after the change in administration on January 20, 2025 were more likely to be held for a long time, and which characteristics are associated with prolonged detention.
+
+<div class="callout">
+<div class="kicker">Interactive dashboard</div>
+<h3>Choose the predictors yourself</h3>
+<p>Add or remove age, gender, country of citizenship, and criminality, and see how the odds ratios and the prediction error change. The policy period is always in the model.</p>
+<a class="btn-brass" href="https://wil-cao.shinyapps.io/regression-analysis/" target="_blank">Open the regression dashboard in a new tab</a>
 </div>
 
 ## Research Question
 
-<div class="placeholder"><b>Coming soon</b></div>
+Among people booked into ICE detention, were the odds of **prolonged detention (90 days or longer)** higher for those booked in after January 20, 2025 than for those booked in before, after accounting for age, gender, country of citizenship, and criminal record?
 
 ## Data and Variables
 
-<div class="placeholder"><b>Coming soon</b></div>
+We used a 50% random sample of ICE detention stays from the [Deportation Data Project](https://deportationdata.org/data/processed/ice.html). Each record is one continuous detention. This version of the data ends on `r date_label(r$data_cutoff)`, earlier than the data used in Part 1.
+
+**Who is included.** People booked in from `r date_label(r$first_date)` to `r date_label(r$last_admission)`. The last date is 90 days before the end of the data, so everyone could be followed for at least 90 days. People still detained at the end of the data had therefore already been held for 90 days or more, and were counted as prolonged detention rather than dropped. We excluded a small number of records with gender recorded as unknown.
+
+```{r flow-table}
+r$flow |>
+  knitr::kable(
+    col.names = c("All records", "Booked in during the study window", "Valid stays", "Analytical sample"),
+    format.args = list(big.mark = ","), align = "c")
+```
+
+**Outcome (Y).** Prolonged detention: 1 if the stay lasted 90 days or longer, 0 otherwise.
+
+**Predictors (X).**
+
+- **Policy period** (main exposure): booked in before January 20, 2025 (reference) or on or after that date
+- **Age**: continuous, in 10-year units. All ages are included (0 to 94), including children detained with their families
+- **Gender**: male (reference) or female
+- **Country of citizenship**: Mexico (reference), Central America, South America, or Caribbean and other
+- **Criminality**: ICE's classification at book-in. Other immigration violator (reference), convicted criminal, or pending criminal charges
 
 ## Methods
 
-<div class="placeholder"><b>Coming soon</b></div>
+We fit logistic regression models with `glm()`. The data were randomly split into a training set (80%) and a testing set (20%). Models were fit on the training set, and odds ratios with 95% confidence intervals were obtained by exponentiating the coefficients.
+
+To check how well the model predicts, we computed the root mean squared error (RMSE) between the observed outcome (0 or 1) and the predicted probability in the testing set, and compared it with a baseline that predicts the same probability (the overall share of prolonged detention) for everyone.
+
+For the dashboard, we fit all 16 combinations of the four covariates, always keeping the policy period. All models use the same training and testing split.
 
 ## Results
 
-<div class="placeholder"><b>Coming soon</b></div>
+### Prolonged detention before and after January 20, 2025
+
+`r round(pct_pre, 1)`% of stays booked in before January 20, 2025 lasted 90 days or longer, compared with `r round(pct_post, 1)`% of stays booked in after.
+
+### Adjusted odds ratios
+
+```{r forest, fig.width = 9, fig.height = 4.8}
+full |>
+  mutate(label = factor(label, levels = rev(term_info$label)),
+         is_policy = term == "trumppost_trump_admin") |>
+  ggplot(aes(x = odds_ratio, y = label, color = is_policy)) +
+  geom_vline(xintercept = 1, linetype = "dashed", color = "#878787") +
+  geom_errorbarh(aes(xmin = conf_low, xmax = conf_high), height = 0.25, linewidth = 0.8) +
+  geom_point(size = 3) +
+  geom_text(aes(label = sprintf("%.2f", odds_ratio)), nudge_y = 0.32, size = 3.4, show.legend = FALSE) +
+  scale_x_log10(breaks = c(0.5, 0.75, 1, 1.5, 2, 3, 5, 10), labels = c("0.5", "0.75", "1", "1.5", "2", "3", "5", "10"), limits = c(0.5, 12)) +
+  scale_color_manual(values = c(`TRUE` = brass, `FALSE` = navy), guide = "none") +
+  labs(x = "Odds ratio (log scale)", y = NULL,
+       title = "Odds ratios for prolonged detention (90 days or longer)",
+       subtitle = "Full model with all predictors.\nReference groups: pre-Trump administration, male, Mexico, other immigration violator.") +
+  theme_site()
+```
+
+```{r or-table}
+full |>
+  mutate(label = factor(label, levels = term_info$label),
+         `Odds ratio (95% CI)` = sprintf("%.2f (%.2f to %.2f)", odds_ratio, conf_low, conf_high),
+         `p-value` = if_else(p.value < 0.001, "< 0.001", sprintf("%.3f", p.value))) |>
+  arrange(label) |>
+  select(Predictor = group, Level = label, `Odds ratio (95% CI)`, `p-value`) |>
+  knitr::kable(align = "llcc")
+```
+
+After adjusting for all other predictors, people booked in after January 20, 2025 had **`r sprintf("%.2f", policy_full$odds_ratio)` times the odds** of prolonged detention compared with people booked in before (95% CI: `r sprintf("%.2f", policy_full$conf_low)` to `r sprintf("%.2f", policy_full$conf_high)`).
+
+### Crude and adjusted estimates
+
+Without any covariates, the odds ratio for the policy period is `r fmt_or(crude)`. Across the 16 models, it ranges from `r sprintf("%.2f", min(policy_range$odds_ratio))` to `r sprintf("%.2f", max(policy_range$odds_ratio))`, and it is always above 1. The estimate rises most when country of citizenship is added. In the testing set, Mexican citizens made up `r round(mex_pre)`% of stays before January 20, 2025 and `r round(mex_post)`% after, and they had the lowest odds of prolonged detention. Without adjusting for citizenship, this shift toward Mexican citizens partly hides the increase.
+
+### Prediction performance
+
+```{r violin, fig.width = 8, fig.height = 4.5}
+r$pred_sample |>
+  mutate(outcome = factor(prolonged_detention, levels = c(0, 1),
+                          labels = c("Not prolonged (under 90 days)", "Prolonged (90 days or longer)"))) |>
+  ggplot(aes(x = outcome, y = pred)) +
+  geom_violin(fill = navy, alpha = 0.15, color = navy, linewidth = 0.4) +
+  geom_boxplot(width = 0.1, outlier.shape = NA, fill = "white", color = navy) +
+  scale_y_continuous(labels = scales::percent) +
+  labs(x = "Observed outcome", y = "Predicted probability of prolonged detention",
+       title = "Distribution of predicted probabilities in the testing set",
+       subtitle = "Full model. Random sample of 20,000 testing records.") +
+  theme_site()
+```
+
+The full model's RMSE in the testing set was `r sprintf("%.4f", perf$rmse)`, compared with `r sprintf("%.4f", perf$baseline_rmse)` for the baseline. Stays that turned out to be prolonged had higher predicted probabilities on average, but the two distributions overlap a lot. The model improves only slightly on the baseline, so it describes group differences well but cannot predict whether a given person will be held for 90 days or longer.
 
 ## Interpretation
 
-<div class="placeholder"><b>Coming soon</b></div>
+- The odds of prolonged detention were higher for people booked in after January 20, 2025, and this held in every model we fit.
+- Country of citizenship had the strongest association. Compared with Mexican citizens, the odds were `r sprintf("%.1f", or_of("citizenship_groupCaribbean and Other")$odds_ratio)` times higher for Caribbean and other citizens, `r sprintf("%.1f", or_of("citizenship_groupSouth America")$odds_ratio)` times higher for South American citizens, and `r sprintf("%.1f", or_of("citizenship_groupCentral America")$odds_ratio)` times higher for Central American citizens.
+- People with a criminal conviction or pending charges had higher odds than other immigration violators. Women had lower odds than men, and the odds rose slightly with age.
+
+These are associations, not causal effects. The policy period captures everything that changed around January 2025, not only federal policy.
+
+## Limitations
+
+- **Different data from Part 1.** The regression uses a 50% random sample that ends on `r date_label(r$data_cutoff)`, so the post period covers only about 11 months of book-ins.
+- **Timing of exposure.** People are grouped by book-in date. Some people booked in shortly before January 20, 2025 spent part of their detention after it.
+- **Missing factors.** The data do not include legal representation, asylum claims, or court backlogs, which can affect how long people are held.
+- **Age treated as a straight line.** The model assumes the log odds change by the same amount for every 10 years of age. Children were rarely held 90 days or longer, so predictions for children are likely too high.
+- **ICE classifications.** Criminality reflects ICE's classification at book-in, not a full criminal history.
+- **Limited prediction.** The model explains differences between groups but predicts individual outcomes poorly.
+
+The code is in the `part2_regression` folder of our [GitHub repository](https://github.com/ninaknits/Final_Project.github.io).
