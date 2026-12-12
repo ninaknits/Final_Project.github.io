@@ -16,7 +16,7 @@ output_path = "part2_regression/regression_shiny/regression_results.rds"
 # Given that the dataset has information through March 2026,
 # we can use this as the cut-off:
 
-first_date = ymd("2020-01-01")
+first_date = ymd("2022-10-01")
 data_cutoff = ymd("2026-03-10")
 
 # For the purposes of the analysis, we dividedour observations into two periods
