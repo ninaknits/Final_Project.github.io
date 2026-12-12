@@ -8,6 +8,7 @@ knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE,
 library(dplyr)
 library(tidyr)
 library(ggplot2)
+library(maps)
 
 data_dir <- "part1_graphs/data_processed"
 national    <- readRDS(file.path(data_dir, "q1_national_month.rds"))
