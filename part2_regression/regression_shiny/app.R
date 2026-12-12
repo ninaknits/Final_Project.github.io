@@ -15,32 +15,32 @@ brass <- "#a8834a"
 # Display labels, in plot order (top to bottom)
 term_info <- tibble::tribble(
   ~term,                                   ~label,                      ~group,
-  "trumppost_trump_admin",                 "Post-Trump administration", "Policy period",
-  "age_10",                                "Age (per 10 years)",        "Age",
-  "genderFemale",                          "Female",                    "Gender",
-  "citizenship_groupCentral America",      "Central America",           "Citizenship",
-  "citizenship_groupSouth America",        "South America",             "Citizenship",
-  "citizenship_groupCaribbean and Other",  "Caribbean and other",       "Citizenship",
-  "criminalityConvicted Criminal",         "Convicted criminal",        "Criminality",
-  "criminalityPending Charges",            "Pending charges",           "Criminality"
+  "trumppost_trump_admin",                 "Post-Trump Administration", "Policy Period",
+  "age_10",                                "Age (per 10 Years)",        "Age",
+  "genderFemale",                          "Female",                    "Sex",
+  "citizenship_groupCentral America",      "Central America",           "Country of Citizenship",
+  "citizenship_groupSouth America",        "South America",             "Country of Citizenship",
+  "citizenship_groupCaribbean and Other",  "Caribbean and Other",       "Country of Citizenship",
+  "criminalityConvicted Criminal",         "Convicted Criminal",        "Criminality",
+  "criminalityPending Charges",            "Pending Charges",           "Criminality"
 )
 
-# Names used in the written model formula
+# Names used in the written model formula (LaTeX)
 formula_names <- c(
-  "trumppost_trump_admin"                = "Post",
-  "age_10"                               = "(Age / 10)",
-  "genderFemale"                         = "Female",
-  "citizenship_groupCentral America"     = "CentralAmerica",
-  "citizenship_groupSouth America"       = "SouthAmerica",
-  "citizenship_groupCaribbean and Other" = "CaribbeanOther",
-  "criminalityConvicted Criminal"        = "Convicted",
-  "criminalityPending Charges"           = "Pending"
+  "trumppost_trump_admin"                = "\\text{Post}",
+  "age_10"                               = "\\tfrac{\\text{Age}}{10}",
+  "genderFemale"                         = "\\text{Female}",
+  "citizenship_groupCentral America"     = "\\text{Central America}",
+  "citizenship_groupSouth America"       = "\\text{South America}",
+  "citizenship_groupCaribbean and Other" = "\\text{Caribbean and Other}",
+  "criminalityConvicted Criminal"        = "\\text{Convicted Criminal}",
+  "criminalityPending Charges"           = "\\text{Pending Charges}"
 )
 
 covariates <- c("age_10", "gender", "citizenship_group", "criminality")
 
-fmt_or  <- function(or, lo, hi) sprintf("%.2f (95%% CI: %.2f to %.2f)", or, lo, hi)
-signed  <- function(x) ifelse(x < 0, sprintf("- %.3f", abs(x)), sprintf("+ %.3f", x))
+fmt_or    <- function(or, lo, hi) sprintf("%.2f (95%% CI: %.2f to %.2f)", or, lo, hi)
+signed    <- function(x) ifelse(x < 0, sprintf("- %.3f", abs(x)), sprintf("+ %.3f", x))
 inv_logit <- function(z) exp(z) / (1 + exp(z))
 
 crude <- coefs |> filter(model_id == "none", term == "trumppost_trump_admin")
@@ -57,6 +57,8 @@ variable_input <- function(id, label, choices, selected) {
   )
 }
 
+note_style <- "font-size: 14px; color: #13233a; background: #f8f6f1; border-left: 3px solid #a8834a; padding: 10px 14px; margin-top: 8px;"
+
 ui <- page_sidebar(
   title = "Prolonged ICE Detention: Logistic Regression",
   fillable = FALSE,   # let the page scroll instead of squeezing every card into one screen
@@ -65,24 +67,25 @@ ui <- page_sidebar(
                      href = "https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&display=swap"),
                    heading_font = font_link("Playfair Display",
                      href = "https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&display=swap")),
+  withMathJax(),
   tags$head(tags$style(HTML(
-    "#formula, #calculation { white-space: pre-wrap; background: #f8f6f1; border: 1px solid #e4ddd0;
-       padding: 12px; font-size: 13px; color: #13233a; }"))),
+    ".prob-box .value-box-area { padding-top: 10px !important; padding-bottom: 10px !important; }
+     .formula-box { background: #f8f6f1; border: 1px solid #e4ddd0; padding: 8px 16px; overflow-x: auto; }"))),
   sidebar = sidebar(
-    width = 320,
+    width = 330,
     h5("Predictors (X)"),
-    checkboxInput("policy", "Policy period (always included)", value = TRUE),
+    checkboxInput("policy", "Policy Period (before vs. after start of Trump Administration)", value = TRUE),
     p(class = "small text-muted", style = "margin: -6px 0 14px 28px;",
-      "Results are shown for both periods."),
+      "Always included. Results are shown for both periods."),
     p(class = "small", "Check a variable to add it to the model, then choose a value:"),
-    variable_input("age", "Age", choices = 0:94, selected = 32),
-    variable_input("gender", "Gender", choices = c("Male", "Female"), selected = "Male"),
-    variable_input("citizenship", "Country of citizenship",
-                   choices = c("Mexico", "Central America", "South America", "Caribbean and other"),
+    variable_input("age", "Age", choices = 1:94, selected = 32),
+    variable_input("gender", "Sex", choices = c("Male", "Female"), selected = "Male"),
+    variable_input("citizenship", "Country of Citizenship",
+                   choices = c("Mexico", "Central America", "South America", "Caribbean and Other"),
                    selected = "Mexico"),
     variable_input("criminality", "Criminality",
-                   choices = c("Other immigration violator", "Convicted criminal", "Pending charges"),
-                   selected = "Other immigration violator"),
+                   choices = c("Other Immigration Violator", "Convicted Criminal", "Pending Charges"),
+                   selected = "Other Immigration Violator"),
     hr(),
     p(class = "small text-muted",
       "Reference groups: pre-Trump administration, male, Mexico, and other immigration violator. ",
@@ -90,6 +93,34 @@ ui <- page_sidebar(
     a(href = "https://ninaknits.github.io/Final_Project.github.io/regression.html", target = "_blank",
       "Back to the project website")
   ),
+
+  # 1. How to use this page
+  accordion(
+    open = TRUE,
+    accordion_panel(
+      "How to Use This Page?",
+      p("With this app, you can explore which characteristics are associated with prolonged ICE detention."),
+      p("Using the interactive panel on the left, you can modify different characteristics, including age, sex, ",
+        "country of citizenship, and criminality. The predicted probabilities are shown for both periods of ",
+        "admission (before and after January 20, 2025)."),
+      p("As you change these values, ",
+        strong("observe how the predicted probability of prolonged detention (90 days or more)"),
+        " changes and where your specific observation falls along the logistic regression curve."),
+      p("To help you interpret, in simple terms, ",
+        strong("the farther to the right your selected observation falls along the curve, the higher the estimated ",
+               "probability that someone with those characteristics will experience prolonged detention."),
+        " The farther to the left, the lower the estimated probability."),
+      p("We encourage you to play around with the different combinations of characteristics and to reflect on ",
+        "who these variables represent:"),
+      tags$ul(
+        tags$li("Who are these people?"),
+        tags$li("Do they resemble someone you know?"),
+        tags$li("Whose stories are being erased?")
+      )
+    )
+  ),
+
+  # 2. Predicted probability for the selected person
   card(
     card_header("Outcome (Y): prolonged detention, 90 days or longer. Predicted probability for the selected person"),
     layout_columns(
@@ -97,22 +128,47 @@ ui <- page_sidebar(
       value_box(
         title = "Booked in before January 20, 2025",
         value = textOutput("p_pre"),
-        theme = value_box_theme(bg = "#f4efe6", fg = navy), max_height = "130px"
+        class = "prob-box", max_height = "105px",
+        theme = value_box_theme(bg = "#f4efe6", fg = navy)
       ),
       value_box(
         title = "Booked in on or after January 20, 2025",
         value = textOutput("p_post"),
-        theme = value_box_theme(bg = navy, fg = "#ffffff"), max_height = "130px"
+        class = "prob-box", max_height = "105px",
+        theme = value_box_theme(bg = navy, fg = "#ffffff")
       )
-    ),
-    h6("Model formula"),
-    verbatimTextOutput("formula"),
-    h6("For the selected person"),
-    verbatimTextOutput("calculation")
+    )
   ),
+
+  # 3. Logistic curve
+  card(
+    card_header("Logistic curve: predicted probability and what actually happened"),
+    plotlyOutput("scurve", height = "450px"),
+    p(class = "small text-muted",
+      "The line is the logistic function, P(Y = 1) = e^z / (1 + e^z), where z is the linear predictor (log odds). ",
+      "The two large markers show the selected person before and after January 20, 2025. ",
+      "Each gray point is one tenth of the testing data, grouped by z, plotted at the share of that group actually held ",
+      "90 days or longer. Points close to the line mean the predictions match what happened."),
+    div(style = note_style,
+        em("METHODOLOGY NOTE FOR THE USER:"),
+        " Keep in mind that these predictions are based on our fitted regression model and represent estimated ",
+        "probabilities rather than definitive outcomes. Additionally, the associations displayed should ",
+        strong("NOT"), " be interpreted as causal relationships.")
+  ),
+
+  # 4. Forest plot
+  card(
+    card_header("Adjusted odds ratios with 95% confidence intervals"),
+    plotlyOutput("forest", height = "430px"),
+    p(class = "small text-muted",
+      "Points to the right of the dashed line (odds ratio of 1) mean higher odds of prolonged detention ",
+      "compared with the reference group. Log scale.")
+  ),
+
+  # 5. Policy odds ratio and prediction error
   card(
     layout_columns(
-      col_widths = c(6, 6),
+      col_widths = c(6, 6), fill = FALSE,
       value_box(
         title = "Odds ratio, post vs pre Trump administration",
         value = textOutput("policy_or"),
@@ -129,21 +185,13 @@ ui <- page_sidebar(
       )
     )
   ),
+
+  # 6. Model formula and calculation
   card(
-    card_header("Adjusted odds ratios with 95% confidence intervals"),
-    plotlyOutput("forest", height = "430px"),
-    p(class = "small text-muted",
-      "Points to the right of the dashed line (odds ratio of 1) mean higher odds of prolonged detention ",
-      "compared with the reference group. Log scale. Odds ratios describe associations, not causal effects.")
-  ),
-  card(
-    card_header("Logistic curve: predicted probability and what actually happened"),
-    plotlyOutput("scurve", height = "450px"),
-    p(class = "small text-muted",
-      "The line is the logistic function, P(Y = 1) = e^z / (1 + e^z), where z is the linear predictor (log odds). ",
-      "The two large markers show the selected person before and after January 20, 2025. ",
-      "Each gray point is one tenth of the testing data, grouped by z, plotted at the share of that group actually held ",
-      "90 days or longer. Points close to the line mean the predictions match what happened.")
+    card_header("Model formula"),
+    div(class = "formula-box", uiOutput("formula")),
+    h6(style = "margin-top: 12px;", "For the selected person"),
+    div(class = "formula-box", uiOutput("calculation"))
   )
 )
 
@@ -163,7 +211,7 @@ server <- function(input, output, session) {
     if (length(s) == 0) "none" else paste(s, collapse = "+")
   })
 
-  model <- reactive(coefs |> filter(model_id == current_id()))
+  model <- reactive(coefs |> filter(model_id == current_id()) |> mutate(beta = log(odds_ratio)))
 
   current_coefs <- reactive({
     model() |>
@@ -182,64 +230,70 @@ server <- function(input, output, session) {
       "genderFemale"                         = as.numeric(input$gender == "Female"),
       "citizenship_groupCentral America"     = as.numeric(input$citizenship == "Central America"),
       "citizenship_groupSouth America"       = as.numeric(input$citizenship == "South America"),
-      "citizenship_groupCaribbean and Other" = as.numeric(input$citizenship == "Caribbean and other"),
-      "criminalityConvicted Criminal"        = as.numeric(input$criminality == "Convicted criminal"),
-      "criminalityPending Charges"           = as.numeric(input$criminality == "Pending charges")
+      "citizenship_groupCaribbean and Other" = as.numeric(input$citizenship == "Caribbean and Other"),
+      "criminalityConvicted Criminal"        = as.numeric(input$criminality == "Convicted Criminal"),
+      "criminalityPending Charges"           = as.numeric(input$criminality == "Pending Charges")
     )
-    b <- model()
-    x[names(x) %in% b$term]
+    x[names(x) %in% model()$term]
   })
+
+  b0 <- reactive(model()$beta[model()$term == "(Intercept)"])
+  bp <- reactive(model()$beta[model()$term == "trumppost_trump_admin"])
 
   # Linear predictor z, before and after
   z_values <- reactive({
-    b  <- model() |> mutate(beta = log(odds_ratio))
-    b0 <- b$beta[b$term == "(Intercept)"]
-    bp <- b$beta[b$term == "trumppost_trump_admin"]
-    x  <- person_x()
-    z_pre <- b0 + sum(b$beta[match(names(x), b$term)] * x)
-    c(pre = z_pre, post = z_pre + bp)
+    b <- model(); x <- person_x()
+    z_pre <- b0() + sum(b$beta[match(names(x), b$term)] * x)
+    c(pre = z_pre, post = z_pre + bp())
   })
 
   output$p_pre  <- renderText(sprintf("%.1f%%", 100 * inv_logit(z_values()[["pre"]])))
   output$p_post <- renderText(sprintf("%.1f%%", 100 * inv_logit(z_values()[["post"]])))
 
-  output$formula <- renderText({
-    b <- model() |> mutate(beta = log(odds_ratio))
-    terms <- b |> filter(term != "(Intercept)") |>
+  output$formula <- renderUI({
+    b <- model() |> filter(term != "(Intercept)") |>
       mutate(order = match(term, names(formula_names))) |> arrange(order)
-    paste0(
-      "log odds of prolonged detention = ", sprintf("%.3f", b$beta[b$term == "(Intercept)"]), "\n",
-      paste0("    ", signed(terms$beta), " \u00d7 ", formula_names[terms$term], collapse = "\n"),
-      "\n\nEach group name equals 1 if it applies to the person and 0 otherwise.",
-      "\nP(prolonged detention) = e^z / (1 + e^z), where z is the log odds above."
+    lines <- paste0("&", signed(b$beta), "\\,", formula_names[b$term])
+    tex <- paste0(
+      "$$\\begin{aligned}\\log\\frac{P}{1-P} = z = {} & ", sprintf("{%.3f}", b0()), " \\\\ ",
+      paste(lines, collapse = " \\\\ "),
+      "\\end{aligned}$$",
+      "$$P(\\text{prolonged detention}) = \\frac{e^{z}}{1 + e^{z}}$$"
+    )
+    withMathJax(
+      HTML(tex),
+      p(class = "small text-muted", "Each group name equals 1 if it applies to the person and 0 otherwise.")
     )
   })
 
-  output$calculation <- renderText({
-    b  <- model() |> mutate(beta = log(odds_ratio))
-    b0 <- b$beta[b$term == "(Intercept)"]
-    bp <- b$beta[b$term == "trumppost_trump_admin"]
-    x  <- person_x()
-    used <- x[x != 0]
-    parts <- if (length(used) == 0) character(0) else
-      sprintf("%s \u00d7 %s", signed(b$beta[match(names(used), b$term)]),
-              ifelse(names(used) == "age_10", sprintf("%.1f", used), "1"))
-
-    describe <- c(
-      if (input$use_age) paste("age", input$age),
-      if (input$use_gender) tolower(input$gender),
-      if (input$use_citizenship) input$citizenship,
-      if (input$use_criminality) tolower(input$criminality)
-    )
+  output$calculation <- renderUI({
+    b <- model(); x <- person_x(); used <- x[x != 0]
+    parts <- if (length(used) == 0) "" else paste(
+      sprintf("%s \\times %s", signed(b$beta[match(names(used), b$term)]),
+              ifelse(names(used) == "age_10", sprintf("%.1f", used), "1")),
+      collapse = " ")
     z <- z_values()
-    paste0(
-      "Person: ", if (length(describe) == 0) "(no characteristics in the model)" else paste(describe, collapse = ", "), "\n\n",
-      "Before: z = ", sprintf("%.3f", b0), " ", paste(parts, collapse = " "),
-      " = ", sprintf("%.3f", z[["pre"]]),
-      "\n        P = e^z / (1 + e^z) = ", sprintf("%.1f%%", 100 * inv_logit(z[["pre"]])), "\n\n",
-      "After:  z = ", sprintf("%.3f", z[["pre"]]), " ", signed(bp), " \u00d7 1 (Post)",
-      " = ", sprintf("%.3f", z[["post"]]),
-      "\n        P = e^z / (1 + e^z) = ", sprintf("%.1f%%", 100 * inv_logit(z[["post"]]))
+    describe <- c(
+      if (input$use_age) paste("Age", input$age),
+      if (input$use_gender) input$gender,
+      if (input$use_citizenship) input$citizenship,
+      if (input$use_criminality) input$criminality
+    )
+    tex <- paste0(
+      "$$\\begin{aligned}",
+      "z_{\\text{before}} &= ", sprintf("%.3f", b0()), " ", parts, " = ", sprintf("%.3f", z[["pre"]]), " \\\\ ",
+      "P_{\\text{before}} &= \\frac{e^{", sprintf("%.3f", z[["pre"]]), "}}{1 + e^{", sprintf("%.3f", z[["pre"]]),
+      "}} = ", sprintf("%.1f", 100 * inv_logit(z[["pre"]])), "\\% \\\\[10pt] ",
+      "z_{\\text{after}} &= ", sprintf("%.3f", z[["pre"]]), " ", signed(bp()), " \\times 1 = ",
+      sprintf("%.3f", z[["post"]]), " \\\\ ",
+      "P_{\\text{after}} &= \\frac{e^{", sprintf("%.3f", z[["post"]]), "}}{1 + e^{", sprintf("%.3f", z[["post"]]),
+      "}} = ", sprintf("%.1f", 100 * inv_logit(z[["post"]])), "\\%",
+      "\\end{aligned}$$"
+    )
+    withMathJax(
+      p(strong("Person: "),
+        if (length(describe) == 0) "(no characteristics in the model)" else paste(describe, collapse = ", ")),
+      HTML(tex)
     )
   })
 
@@ -299,9 +353,7 @@ server <- function(input, output, session) {
     person <- tibble(
       period = c("Selected person, before", "Selected person, after"),
       z = c(z[["pre"]], z[["post"]]),
-      p = inv_logit(z),
-      color = c(navy, brass),
-      symbol = c("circle", "diamond")
+      p = inv_logit(z)
     ) |>
       mutate(hover = sprintf("%s<br>z = %.2f<br>P = %.1f%%", period, z, 100 * p))
 
@@ -320,7 +372,7 @@ server <- function(input, output, session) {
                                 line = list(color = "#ffffff", width = 2)),
                   name = "After") |>
       layout(
-        xaxis = list(title = "z = \u03b20 + \u03b21X1 + ... (log odds)", range = c(-6, 6), zeroline = FALSE,
+        xaxis = list(title = "z = β0 + β1X1 + ... (log odds)", range = c(-6, 6), zeroline = FALSE,
                      dtick = 2),
         yaxis = list(title = "P(prolonged detention)", range = c(-0.02, 1.02), tickformat = ".0%"),
         shapes = list(list(type = "line", x0 = -6, x1 = 6, y0 = 1, y1 = 1,

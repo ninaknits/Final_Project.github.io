@@ -169,7 +169,8 @@ detention_regression_cleaned =
   # For completed stays, we still require a valid detention duration:
   filter(is.na(book_out) |
            (release_date >= admission_date & !is.na(detention_days) & detention_days >= 0),
-         gender != "Unknown") %>% # Changed: only a handful of records, too few to estimate
+         gender != "Unknown", # Changed: only a handful of records, too few to estimate
+         is.na(age) | age != 0) %>% # Changed: exclude records with age recorded as 0
   mutate(
     gender = droplevels(gender),
 

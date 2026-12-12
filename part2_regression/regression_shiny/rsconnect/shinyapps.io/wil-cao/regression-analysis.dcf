@@ -6,7 +6,7 @@ server: shinyapps.io
 hostUrl: https://api.shinyapps.io/v1
 appId: 18633002
 appGuid:
-bundleId: 12937022
+bundleId: 12937424
 url: https://wil-cao.shinyapps.io/regression-analysis/
 version: 1
 asMultiple: FALSE
