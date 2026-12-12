@@ -65,7 +65,7 @@ We focused on evaluating how prolonged detention, greater than 90 days, changed 
 
 <div class="callout">
 <div class="kicker">Interactive dashboard</div>
-<h3>Choose the predictors yourself</h3>
+<h3>Choose the Predictors Yourself</h3>
 <p>Add or remove age, gender, country of citizenship, and criminality, and see how the odds ratios and the prediction error change. The policy period is always in the model.</p>
 <a class="btn-brass" href="https://wil-cao.shinyapps.io/regression-analysis/" target="_blank">Open the regression dashboard in a new tab</a>
 </div>
