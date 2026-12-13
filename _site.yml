@@ -12,9 +12,13 @@ navbar:
     - text: "Report"
       href: report.html
   right:
-    - text: "Dashboard"
+    - text: "Interactive"
       icon: fa-chart-line
-      href: https://wil-cao.shinyapps.io/detainmenttrend/
+      menu:
+        - text: "Interactive Trends"
+          href: https://wil-cao.shinyapps.io/detainmenttrend/
+        - text: "Interactive Regression"
+          href: https://wil-cao.shinyapps.io/regression-analysis/
     - icon: fa-github fa-lg
       href: https://github.com/ninaknits/Final_Project.github.io
 output:

@@ -30,6 +30,7 @@
        code {color: inherit; background-color: rgba(0, 0, 0, 0.04);}
        pre:not([class]) { background-color: white }</style>
 <script src="site_libs/navigation-1.1/tabsets.js"></script>
+<script src="site_libs/navigation-1.1/codefolding.js"></script>
 <link href="site_libs/highlightjs-9.12.0/default.css" rel="stylesheet" />
 <script src="site_libs/highlightjs-9.12.0/highlight.js"></script>
 <link href="site_libs/font-awesome-6.5.2/css/all.min.css" rel="stylesheet" />
@@ -219,6 +220,9 @@ $(document).ready(function () {
 </style>
 
 <!-- code folding -->
+<style type="text/css">
+.code-folding-btn { margin-bottom: 4px; }
+</style>
 
 
 
@@ -259,12 +263,22 @@ $(document).ready(function () {
 </li>
       </ul>
       <ul class="nav navbar-nav navbar-right">
-        <li>
-  <a href="https://wil-cao.shinyapps.io/detainmenttrend/">
+        <li class="dropdown">
+  <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
     <span class="fa fa-chart-line"></span>
      
-    Dashboard
+    Interactive
+     
+    <span class="caret"></span>
   </a>
+  <ul class="dropdown-menu" role="menu">
+    <li>
+      <a href="https://wil-cao.shinyapps.io/detainmenttrend/">Interactive Trends</a>
+    </li>
+    <li>
+      <a href="https://wil-cao.shinyapps.io/regression-analysis/">Interactive Regression</a>
+    </li>
+  </ul>
 </li>
 <li>
   <a href="https://github.com/ninaknits/Final_Project.github.io">
@@ -279,15 +293,27 @@ $(document).ready(function () {
 
 <div id="header">
 
+<div class="btn-group pull-right float-right">
+<button type="button" class="btn btn-default btn-xs btn-secondary btn-sm dropdown-toggle" data-toggle="dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><span>Code</span> <span class="caret"></span></button>
+<ul class="dropdown-menu dropdown-menu-right" style="min-width: 50px;">
+<li><a id="rmd-show-all-code" href="#">Show All Code</a></li>
+<li><a id="rmd-hide-all-code" href="#">Hide All Code</a></li>
+</ul>
+</div>
+
 
 
 
 </div>
 
 
+<style>
+/* Home page: no page-level "Code" menu (each chart has its own Show button) */
+#header .btn-group { display: none; }
+</style>
 <div class="hero">
 <div class="eyebrow">
-Immigration detention in the United States
+Immigration Detention in the United States
 </div>
 <h1>
 What Happens After They Are Gone?
@@ -303,23 +329,37 @@ An Analysis of ICE Detentions In Their Political Context (2022–2026)
 <b>nck2132</b></p>
 </div>
 <div class="actions">
-<p><a class="btn-brass" href="https://wil-cao.shinyapps.io/detainmenttrend/" target="_blank">Explore
-the dashboard</a> <a class="btn-ghost" href="report.html">Read the
-report</a>
+<p><a class="btn-brass" href="https://wil-cao.shinyapps.io/detainmenttrend/" target="_blank">Interactive
+Trends</a>
+<a class="btn-brass" href="https://wil-cao.shinyapps.io/regression-analysis/" target="_blank">Interactive
+Regression</a> <a class="btn-ghost" href="report.html">Read the
+Report</a>
 <a class="btn-ghost" href="https://github.com/ninaknits/Final_Project.github.io" target="_blank"><i class="fa fa-github"></i> 
-GitHub repository</a></p>
+GitHub Repository</a></p>
 </div>
 </div>
-<p class="lead-text">
-Immigration detention in the United States has expanded rapidly since
-January 2025. Using individual-level ICE records, we describe how the
-size and makeup of the detained population changed between October 2022
-and July 2026, and which characteristics are associated with prolonged
-detention.
-</p>
-<p style="text-align:center;">
-<a href="report.html">Read the full report →</a>
-</p>
+<div class="intro-text">
+<p>From violence on the streets to forcefully separating parents and
+children, there are countless anecdotes of ICE misconduct when enforcing
+their tasks, sometimes exposing the public to brutality in broad
+daylight. While public media usually focuses on the moments ICE arrests
+someone, there is less visibility on what happens after. Beyond the
+detention itself, we ask: what about the detainees? We wish to shift
+back to focusing on the people themselves.</p>
+<p>To better understand how detention patterns have changed since
+Trump’s inauguration in January 2025, we analyzed and visualized
+detention center hotspots across the US between 2022 and 2026, as well
+as demographic trends among those detained. We also built a regression
+model to identify which characteristics increased the likelihood of a
+prolonged detention stay, defined as more than 90 days.</p>
+<p>In summary, this project is driven by the following questions:</p>
+</div>
+<div class="research-question">
+<p>Who are the ICE detainees and what happens to them after they enter
+the system? How can we use publicly available data to increase
+visibility into their experiences and contextualize them within the
+current Presidential Administration?</p>
+</div>
 <div id="key-findings" class="section level2">
 <h2>Key Findings</h2>
 <div class="stat-grid">
@@ -341,30 +381,69 @@ People newly booked into detention per month, Oct 2022 to Jul 2026
 </div>
 <div class="stat">
 <div class="num">
-73%
+71.2%
 </div>
 <div class="stat-label">
-Share of people booked in during Jul 2026 with no criminal conviction
-recorded in ICE data
+Share of people booked in from Oct 2022 to Jul 2026 with no criminal
+conviction recorded in ICE data
 </div>
 </div>
 </div>
-<div class="placeholder">
-<p><b>Key figure</b><br> A summary figure will be added here.</p>
+<div class="kf-grid">
+<div>
+<pre class="r"><code>national |&gt;
+  select(month, `People Held on an Average Day` = total_adp,
+         `People Newly Booked In Each Month` = book_ins) |&gt;
+  pivot_longer(-month, names_to = &quot;measure&quot;, values_to = &quot;value&quot;) |&gt;
+  mutate(measure = factor(measure, levels = c(&quot;People Held on an Average Day&quot;,
+                                              &quot;People Newly Booked In Each Month&quot;))) |&gt;
+  ggplot(aes(month, value)) +
+  annotate(&quot;rect&quot;, xmin = policy_date, xmax = max(national$month) + 31,
+           ymin = -Inf, ymax = Inf, fill = brass, alpha = 0.08) +
+  geom_vline(xintercept = policy_date, linetype = &quot;dashed&quot;, color = brass, linewidth = 0.5) +
+  geom_line(color = navy, linewidth = 0.9) +
+  facet_wrap(~measure, ncol = 1, scales = &quot;free_y&quot;) +
+  scale_y_continuous(labels = scales::comma, limits = c(0, NA)) +
+  scale_x_date(date_breaks = &quot;1 year&quot;, date_labels = &quot;%Y&quot;) +
+  labs(x = NULL, y = NULL,
+       title = &quot;ICE Detention and Book-In Trends from October 2022 to July 2026&quot;,
+       subtitle = &quot;Shaded Area: After January 20, 2025&quot;) +
+  theme_site(12)</code></pre>
+<p><img src="index_files/figure-html/kf-line-1.png" alt="" width="990" /></p>
+</div>
+<div>
+<pre class="r"><code>pie_data &lt;- crim |&gt;
+  mutate(category = factor(category,
+                           levels = c(&quot;No conviction&quot;, &quot;Nonviolent conviction&quot;, &quot;Violent conviction&quot;),
+                           labels = c(&quot;No Conviction&quot;, &quot;Nonviolent Conviction&quot;, &quot;Violent Conviction&quot;)),
+         end = cumsum(n) / sum(n), start = lag(end, default = 0), mid = (start + end) / 2,
+         label = sprintf(&quot;%.1f%%&quot;, pct),
+         inside = pct &gt; 8)          # slices too small for a label get it outside
+
+ggplot(pie_data) +
+  geom_rect(aes(xmin = 0, xmax = 1, ymin = start, ymax = end, fill = category),
+            color = &quot;white&quot;, linewidth = 0.8) +
+  geom_text(data = filter(pie_data, inside), aes(x = 0.62, y = mid, label = label),
+            color = &quot;white&quot;, fontface = &quot;bold&quot;, size = 5) +
+  geom_segment(data = filter(pie_data, !inside),
+               aes(x = 1.02, xend = 1.18, y = mid, yend = mid), color = muted) +
+  geom_text(data = filter(pie_data, !inside), aes(x = 1.33, y = mid, label = label),
+            color = navy, fontface = &quot;bold&quot;, size = 4.4) +
+  coord_polar(theta = &quot;y&quot;, clip = &quot;off&quot;) +
+  xlim(0, 1.4) +
+  scale_fill_manual(values = c(&quot;No Conviction&quot; = navy, &quot;Nonviolent Conviction&quot; = brass,
+                               &quot;Violent Conviction&quot; = &quot;#8b3a3a&quot;), name = NULL) +
+  labs(title = &quot;Criminal Record at Book-In&quot;,
+       subtitle = paste0(&quot;All &quot;, comma(sum(pie_data$n)), &quot; Book-Ins, October 2022 to July 2026&quot;)) +
+  theme_void(base_size = 12) +
+  theme(plot.title = element_text(face = &quot;bold&quot;, size = 14, color = navy),
+        plot.subtitle = element_text(color = muted, margin = margin(b = 6)),
+        legend.position = &quot;bottom&quot;, legend.direction = &quot;vertical&quot;,
+        legend.text = element_text(color = &quot;#1d2733&quot;),
+        plot.background = element_rect(fill = &quot;white&quot;, color = NA))</code></pre>
+<p><img src="index_files/figure-html/kf-pie-1.png" alt="" width="690" /></p>
 </div>
 </div>
-<div id="screencast" class="section level2">
-<h2>Screencast</h2>
-<div class="placeholder">
-<p><b>Screencast</b><br> Our two-minute video overview will be embedded
-here.</p>
-</div>
-<!--
-When the video is ready, replace the placeholder above with (use the YouTube "embed" link):
-<div style="position:relative;padding-bottom:56.25%;height:0;">
-<iframe src="https://www.youtube.com/embed/VIDEO_ID" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;" allowfullscreen></iframe>
-</div>
--->
 </div>
 <div id="explore-the-project" class="section level2">
 <h2>Explore the Project</h2>
@@ -382,7 +461,7 @@ of every detention facility.
 </p>
 <p><a class="btn-navy" href="part1.html">Go to Part 1</a>
 <a class="btn-brass" href="https://wil-cao.shinyapps.io/detainmenttrend/" target="_blank">Open
-the dashboard</a></p>
+Interactive Trends</a></p>
 </div>
 <div class="callout">
 <div class="kicker">
@@ -395,7 +474,9 @@ Regression Analysis
 Which characteristics of people booked into detention are associated
 with prolonged detention.
 </p>
-<p><a class="btn-navy" href="regression.html">Go to Part 2</a></p>
+<p><a class="btn-navy" href="regression.html">Go to Part 2</a>
+<a class="btn-brass" href="https://wil-cao.shinyapps.io/regression-analysis/" target="_blank">Open
+Interactive Regression</a></p>
 </div>
 </div>
 <div id="data-sources" class="section level2">
@@ -439,13 +520,6 @@ repository</a>.</p>
 <div class="site-footer">
   <div class="footer-title">What Happens After They Are Gone?</div>
   <div>P8105 Data Science I final project, Columbia University Mailman School of Public Health, Fall 2026</div>
-  <div style="margin-top:8px;">
-    Data: <a href="https://deportationdata.org/data/processed/ice.html" target="_blank">Deportation Data Project</a>
-    &nbsp;&middot;&nbsp;
-    Code: <a href="https://github.com/ninaknits/Final_Project.github.io" target="_blank">GitHub repository</a>
-    &nbsp;&middot;&nbsp;
-    <a href="https://wil-cao.shinyapps.io/detainmenttrend/" target="_blank">Interactive dashboard</a>
-  </div>
 </div>
 
 <script>
@@ -488,6 +562,11 @@ $(document).ready(function () {
 </script>
 
 <!-- code folding -->
+<script>
+$(document).ready(function () {
+  window.initializeCodeFolding("hide" === "show");
+});
+</script>
 
 
 <!-- dynamically load mathjax for compatibility with self-contained -->

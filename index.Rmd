@@ -3,11 +3,16 @@ pagetitle: "What Happens After They Are Gone?"
 output:
   html_document:
     toc: false
+    code_folding: hide
 ---
 
 ```{r setup, include = FALSE}
-knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE,
+                      dpi = 150, fig.retina = 2)
 library(dplyr)
+library(tidyr)
+library(ggplot2)
+invisible(Sys.setlocale("LC_TIME", "C"))  # English month names on any computer
 
 data_dir <- "part1_graphs/data_processed"
 national    <- readRDS(file.path(data_dir, "q1_national_month.rds"))
@@ -15,15 +20,39 @@ composition <- readRDS(file.path(data_dir, "q1_composition_month.rds"))
 
 first_m <- national |> slice_min(month)
 last_m  <- national |> slice_max(month)
-no_conv <- composition |>
-  filter(month == last_m$month, category == "No conviction") |>
-  pull(pct)
+
+# Criminal record of everyone booked in during the study period (total, not monthly average)
+crim <- composition |>
+  filter(category %in% c("No conviction", "Nonviolent conviction", "Violent conviction")) |>
+  group_by(category) |>
+  summarize(n = sum(n), .groups = "drop") |>
+  mutate(pct = 100 * n / sum(n))
+no_conv_total <- crim$pct[crim$category == "No conviction"]
 
 comma <- function(x) format(round(x), big.mark = ",", trim = TRUE)
+
+# Site colors and chart theme
+navy <- "#13233a"; brass <- "#a8834a"; muted <- "#6b6f76"
+policy_date <- as.Date("2025-01-20")
+theme_site <- function(base_size = 12) {
+  theme_minimal(base_size = base_size) +
+    theme(text = element_text(color = "#1d2733"),
+          plot.title = element_text(face = "bold", size = base_size + 2, color = navy),
+          plot.subtitle = element_text(color = muted, margin = margin(b = 10)),
+          strip.text = element_text(face = "bold", color = navy, hjust = 0),
+          panel.grid.minor = element_blank(), panel.grid.major.x = element_blank(),
+          panel.grid.major.y = element_line(color = "#ebe6dc"),
+          plot.background = element_rect(fill = "white", color = NA))
+}
 ```
 
+<style>
+/* Home page: no page-level "Code" menu (each chart has its own Show button) */
+#header .btn-group { display: none; }
+</style>
+
 <div class="hero">
-<div class="eyebrow">Immigration detention in the United States</div>
+<div class="eyebrow">Immigration Detention in the United States</div>
 <h1>What Happens After They Are Gone?</h1>
 <div class="subtitle">An Analysis of ICE Detentions In Their Political Context (2022&ndash;2026)</div>
 <div class="divider"></div>
@@ -32,20 +61,26 @@ comma <- function(x) format(round(x), big.mark = ",", trim = TRUE)
 <b>sm5975</b> &middot; <b>nck2132</b>
 </div>
 <div class="actions">
-<a class="btn-brass" href="https://wil-cao.shinyapps.io/detainmenttrend/" target="_blank">Explore the dashboard</a>
-<a class="btn-ghost" href="report.html">Read the report</a>
-<a class="btn-ghost" href="https://github.com/ninaknits/Final_Project.github.io" target="_blank"><i class="fa fa-github"></i>&nbsp; GitHub repository</a>
+<a class="btn-brass" href="https://wil-cao.shinyapps.io/detainmenttrend/" target="_blank">Interactive Trends</a>
+<a class="btn-brass" href="https://wil-cao.shinyapps.io/regression-analysis/" target="_blank">Interactive Regression</a>
+<a class="btn-ghost" href="report.html">Read the Report</a>
+<a class="btn-ghost" href="https://github.com/ninaknits/Final_Project.github.io" target="_blank"><i class="fa fa-github"></i>&nbsp; GitHub Repository</a>
 </div>
 </div>
 
-<p class="lead-text">
-Immigration detention in the United States has expanded rapidly since January 2025.
-Using individual-level ICE records, we describe how the size and makeup of the detained
-population changed between October 2022 and July 2026, and which characteristics are
-associated with prolonged detention.
-</p>
+<div class="intro-text">
 
-<p style="text-align:center;"><a href="report.html">Read the full report &rarr;</a></p>
+From violence on the streets to forcefully separating parents and children, there are countless anecdotes of ICE misconduct when enforcing their tasks, sometimes exposing the public to brutality in broad daylight. While public media usually focuses on the moments ICE arrests someone, there is less visibility on what happens after. Beyond the detention itself, we ask: what about the detainees? We wish to shift back to focusing on the people themselves.
+
+To better understand how detention patterns have changed since Trump's inauguration in January 2025, we analyzed and visualized detention center hotspots across the US between 2022 and 2026, as well as demographic trends among those detained. We also built a regression model to identify which characteristics increased the likelihood of a prolonged detention stay, defined as more than 90 days.
+
+In summary, this project is driven by the following questions:
+
+</div>
+
+<div class="research-question">
+Who are the ICE detainees and what happens to them after they enter the system? How can we use publicly available data to increase visibility into their experiences and contextualize them within the current Presidential Administration?
+</div>
 
 ## Key Findings
 
@@ -59,29 +94,68 @@ associated with prolonged detention.
 <div class="stat-label">People newly booked into detention per month, `r first_m$month_label` to `r last_m$month_label`</div>
 </div>
 <div class="stat">
-<div class="num">`r round(no_conv)`%</div>
-<div class="stat-label">Share of people booked in during `r last_m$month_label` with no criminal conviction recorded in ICE data</div>
+<div class="num">`r sprintf("%.1f", no_conv_total)`%</div>
+<div class="stat-label">Share of people booked in from `r first_m$month_label` to `r last_m$month_label` with no criminal conviction recorded in ICE data</div>
 </div>
 </div>
 
-<div class="placeholder">
-<b>Key figure</b><br>
-  A summary figure will be added here.
-</div>
+::: {.kf-grid}
+::: {}
+```{r kf-line, fig.width = 6.6, fig.height = 5.6}
+national |>
+  select(month, `People Held on an Average Day` = total_adp,
+         `People Newly Booked In Each Month` = book_ins) |>
+  pivot_longer(-month, names_to = "measure", values_to = "value") |>
+  mutate(measure = factor(measure, levels = c("People Held on an Average Day",
+                                              "People Newly Booked In Each Month"))) |>
+  ggplot(aes(month, value)) +
+  annotate("rect", xmin = policy_date, xmax = max(national$month) + 31,
+           ymin = -Inf, ymax = Inf, fill = brass, alpha = 0.08) +
+  geom_vline(xintercept = policy_date, linetype = "dashed", color = brass, linewidth = 0.5) +
+  geom_line(color = navy, linewidth = 0.9) +
+  facet_wrap(~measure, ncol = 1, scales = "free_y") +
+  scale_y_continuous(labels = scales::comma, limits = c(0, NA)) +
+  scale_x_date(date_breaks = "1 year", date_labels = "%Y") +
+  labs(x = NULL, y = NULL,
+       title = "ICE Detention and Book-In Trends from October 2022 to July 2026",
+       subtitle = "Shaded Area: After January 20, 2025") +
+  theme_site(12)
+```
+:::
+::: {}
+```{r kf-pie, fig.width = 4.6, fig.height = 5.6}
+pie_data <- crim |>
+  mutate(category = factor(category,
+                           levels = c("No conviction", "Nonviolent conviction", "Violent conviction"),
+                           labels = c("No Conviction", "Nonviolent Conviction", "Violent Conviction")),
+         end = cumsum(n) / sum(n), start = lag(end, default = 0), mid = (start + end) / 2,
+         label = sprintf("%.1f%%", pct),
+         inside = pct > 8)          # slices too small for a label get it outside
 
-## Screencast
-
-<div class="placeholder">
-<b>Screencast</b><br>
-  Our two-minute video overview will be embedded here.
-</div>
-
-<!--
-When the video is ready, replace the placeholder above with (use the YouTube "embed" link):
-<div style="position:relative;padding-bottom:56.25%;height:0;">
-<iframe src="https://www.youtube.com/embed/VIDEO_ID" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;" allowfullscreen></iframe>
-</div>
--->
+ggplot(pie_data) +
+  geom_rect(aes(xmin = 0, xmax = 1, ymin = start, ymax = end, fill = category),
+            color = "white", linewidth = 0.8) +
+  geom_text(data = filter(pie_data, inside), aes(x = 0.62, y = mid, label = label),
+            color = "white", fontface = "bold", size = 5) +
+  geom_segment(data = filter(pie_data, !inside),
+               aes(x = 1.02, xend = 1.18, y = mid, yend = mid), color = muted) +
+  geom_text(data = filter(pie_data, !inside), aes(x = 1.33, y = mid, label = label),
+            color = navy, fontface = "bold", size = 4.4) +
+  coord_polar(theta = "y", clip = "off") +
+  xlim(0, 1.4) +
+  scale_fill_manual(values = c("No Conviction" = navy, "Nonviolent Conviction" = brass,
+                               "Violent Conviction" = "#8b3a3a"), name = NULL) +
+  labs(title = "Criminal Record at Book-In",
+       subtitle = paste0("All ", comma(sum(pie_data$n)), " Book-Ins, October 2022 to July 2026")) +
+  theme_void(base_size = 12) +
+  theme(plot.title = element_text(face = "bold", size = 14, color = navy),
+        plot.subtitle = element_text(color = muted, margin = margin(b = 6)),
+        legend.position = "bottom", legend.direction = "vertical",
+        legend.text = element_text(color = "#1d2733"),
+        plot.background = element_rect(fill = "white", color = NA))
+```
+:::
+:::
 
 ## Explore the Project
 
@@ -90,7 +164,7 @@ When the video is ready, replace the placeholder above with (use the YouTube "em
 <h3>Detention Trends</h3>
 <p>How the number of people in detention, new book-ins, and the makeup of the detained population changed month by month, with an interactive map of every detention facility.</p>
 <a class="btn-navy" href="part1.html">Go to Part 1</a>
-<a class="btn-brass" href="https://wil-cao.shinyapps.io/detainmenttrend/" target="_blank">Open the dashboard</a>
+<a class="btn-brass" href="https://wil-cao.shinyapps.io/detainmenttrend/" target="_blank">Open Interactive Trends</a>
 </div>
 
 <div class="callout">
@@ -98,6 +172,7 @@ When the video is ready, replace the placeholder above with (use the YouTube "em
 <h3>Regression Analysis</h3>
 <p>Which characteristics of people booked into detention are associated with prolonged detention.</p>
 <a class="btn-navy" href="regression.html">Go to Part 2</a>
+<a class="btn-brass" href="https://wil-cao.shinyapps.io/regression-analysis/" target="_blank">Open Interactive Regression</a>
 </div>
 
 ## Data Sources

@@ -33,6 +33,7 @@
 <link href="site_libs/tocify-1.9.1/jquery.tocify.css" rel="stylesheet" />
 <script src="site_libs/tocify-1.9.1/jquery.tocify.js"></script>
 <script src="site_libs/navigation-1.1/tabsets.js"></script>
+<script src="site_libs/navigation-1.1/codefolding.js"></script>
 <link href="site_libs/highlightjs-9.12.0/default.css" rel="stylesheet" />
 <script src="site_libs/highlightjs-9.12.0/highlight.js"></script>
 <link href="site_libs/font-awesome-6.5.2/css/all.min.css" rel="stylesheet" />
@@ -222,6 +223,9 @@ $(document).ready(function () {
 </style>
 
 <!-- code folding -->
+<style type="text/css">
+.code-folding-btn { margin-bottom: 4px; }
+</style>
 
 
 
@@ -335,12 +339,22 @@ div.tocify {
 </li>
       </ul>
       <ul class="nav navbar-nav navbar-right">
-        <li>
-  <a href="https://wil-cao.shinyapps.io/detainmenttrend/">
+        <li class="dropdown">
+  <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
     <span class="fa fa-chart-line"></span>
      
-    Dashboard
+    Interactive
+     
+    <span class="caret"></span>
   </a>
+  <ul class="dropdown-menu" role="menu">
+    <li>
+      <a href="https://wil-cao.shinyapps.io/detainmenttrend/">Interactive Trends</a>
+    </li>
+    <li>
+      <a href="https://wil-cao.shinyapps.io/regression-analysis/">Interactive Regression</a>
+    </li>
+  </ul>
 </li>
 <li>
   <a href="https://github.com/ninaknits/Final_Project.github.io">
@@ -355,6 +369,14 @@ div.tocify {
 
 <div id="header">
 
+<div class="btn-group pull-right float-right">
+<button type="button" class="btn btn-default btn-xs btn-secondary btn-sm dropdown-toggle" data-toggle="dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><span>Code</span> <span class="caret"></span></button>
+<ul class="dropdown-menu dropdown-menu-right" style="min-width: 50px;">
+<li><a id="rmd-show-all-code" href="#">Show All Code</a></li>
+<li><a id="rmd-hide-all-code" href="#">Hide All Code</a></li>
+</ul>
+</div>
+
 
 
 <h1 class="title toc-ignore">Part 2: Regression Analysis</h1>
@@ -362,32 +384,32 @@ div.tocify {
 </div>
 
 
-<p>Part 2 focuses on evaluating how prolonged detention, greater than 90
-days, changed before and after Trump’s second presidential term
+<p>Part 2 focuses on evaluating how prolonged detention, 90 days or
+longer, changed before and after Trump’s second presidential term
 (beginning in January 2025) and which characteristics are associated
-with prolonged detention from <strong>October 1, 2022 to March 10,
-2025</strong>.</p>
+with prolonged detention among people booked in from <strong>October 1,
+2022 to December 10, 2025</strong> (data through March 10, 2026).</p>
 <div class="callout">
 <div class="kicker">
-Interactive dashboard
+Interactive Regression
 </div>
 <h3>
 Choose the Predictors Yourself
 </h3>
 <p>
-Add or remove age, gender, country of citizenship, and criminality, and
-see how the odds ratios and the prediction error change. The policy
-period is always in the model.
+Add or remove age, sex, country of citizenship, and criminality, and see
+how the odds ratios and the prediction error change. The policy period
+is always in the model.
 </p>
 <p><a class="btn-brass" href="https://wil-cao.shinyapps.io/regression-analysis/" target="_blank">Open
-the regression dashboard in a new tab</a></p>
+Interactive Regression in a new tab</a></p>
 </div>
 <div id="research-question" class="section level2">
 <h2>Research Question</h2>
 <p>Among people booked into ICE detention, were the odds of
 <strong>prolonged detention (90 days or longer)</strong> higher for
 those booked in after January 20, 2025 than for those booked in before,
-after accounting for age, gender, country of citizenship, and criminal
+after accounting for age, sex, country of citizenship, and criminal
 record?</p>
 </div>
 <div id="data-and-variables" class="section level2">
@@ -404,8 +426,12 @@ length of stay.</p>
 ending bookings 90 days earlier means every person could be observed for
 at least 90 days. As a result, anyone still detained on March 10, 2026,
 had already been held for 90 days or more and was counted as a prolonged
-detention. We excluded a small number of records with gender recorded as
-unknown.</p>
+detention. We excluded a small number of records with sex recorded as
+unknown or age recorded as 0.</p>
+<pre class="r"><code>r$flow |&gt;
+  knitr::kable(
+    col.names = c(&quot;All Records&quot;, &quot;Booked in During the Study Window&quot;, &quot;Valid Stays&quot;, &quot;Analytical Sample&quot;),
+    format.args = list(big.mark = &quot;,&quot;), align = &quot;c&quot;)</code></pre>
 <table>
 <colgroup>
 <col width="16%" />
@@ -415,9 +441,9 @@ unknown.</p>
 </colgroup>
 <thead>
 <tr class="header">
-<th align="center">All records</th>
+<th align="center">All Records</th>
 <th align="center">Booked in During the Study Window</th>
-<th align="center">Valid stays</th>
+<th align="center">Valid Stays</th>
 <th align="center">Analytical Sample</th>
 </tr>
 </thead>
@@ -430,9 +456,107 @@ unknown.</p>
 </tr>
 </tbody>
 </table>
-<p><strong>Outcome (Y).</strong> Prolonged detention: A categorical
-variable used to define prolonged detention: 1 if the stay lasted 90
-days or longer, 0 otherwise.</p>
+<p>Before fitting the regression, we compared detention duration across
+ICE’s criminality classifications and between the two policy periods.
+People with pending criminal charges had the highest share of prolonged
+detention (19.2%), and the share of prolonged detention rose from 13.6%
+before January 20, 2025 to 18.4% on or after that date.</p>
+<pre class="r"><code>r$eda |&gt;
+  mutate(criminality = factor(criminality,
+                              levels = c(&quot;Other Immigration Violator&quot;, &quot;Convicted Criminal&quot;, &quot;Pending Charges&quot;))) |&gt;
+  arrange(criminality) |&gt;
+  knitr::kable(
+    col.names = c(&quot;Criminality&quot;, &quot;N&quot;, &quot;Mean Days&quot;, &quot;Median Days&quot;, &quot;Prolonged Detention (%)&quot;),
+    digits = 1, format.args = list(big.mark = &quot;,&quot;), align = &quot;lcccc&quot;)</code></pre>
+<table>
+<colgroup>
+<col width="31%" />
+<col width="10%" />
+<col width="12%" />
+<col width="15%" />
+<col width="29%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Criminality</th>
+<th align="center">N</th>
+<th align="center">Mean Days</th>
+<th align="center">Median Days</th>
+<th align="center">Prolonged Detention (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Other Immigration Violator</td>
+<td align="center">266,951</td>
+<td align="center">50.3</td>
+<td align="center">29.9</td>
+<td align="center">14.1</td>
+</tr>
+<tr class="even">
+<td align="left">Convicted Criminal</td>
+<td align="center">134,747</td>
+<td align="center">47.8</td>
+<td align="center">20.7</td>
+<td align="center">15.5</td>
+</tr>
+<tr class="odd">
+<td align="left">Pending Charges</td>
+<td align="center">76,009</td>
+<td align="center">54.0</td>
+<td align="center">33.6</td>
+<td align="center">19.2</td>
+</tr>
+</tbody>
+</table>
+<pre class="r"><code>r$eda_trump |&gt;
+  mutate(trump = if_else(trump == &quot;pre_trump_admin&quot;,
+                         &quot;Before January 20, 2025&quot;, &quot;On or After January 20, 2025&quot;)) |&gt;
+  knitr::kable(
+    col.names = c(&quot;Period of Admission&quot;, &quot;N&quot;, &quot;Mean Days&quot;, &quot;Median Days&quot;, &quot;Prolonged Detention (%)&quot;),
+    digits = 1, format.args = list(big.mark = &quot;,&quot;), align = &quot;lcccc&quot;)</code></pre>
+<table>
+<colgroup>
+<col width="33%" />
+<col width="10%" />
+<col width="12%" />
+<col width="14%" />
+<col width="28%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Period of Admission</th>
+<th align="center">N</th>
+<th align="center">Mean Days</th>
+<th align="center">Median Days</th>
+<th align="center">Prolonged Detention (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Before January 20, 2025</td>
+<td align="center">311,013</td>
+<td align="center">50.3</td>
+<td align="center">28.1</td>
+<td align="center">13.6</td>
+</tr>
+<tr class="even">
+<td align="left">On or After January 20, 2025</td>
+<td align="center">166,694</td>
+<td align="center">50.0</td>
+<td align="center">27.9</td>
+<td align="center">18.4</td>
+</tr>
+</tbody>
+</table>
+<p class="tab-note">
+Note: For people still detained on March 10, 2026, days are counted up
+to that date, so mean and median days are lower bounds, especially for
+the later period.
+</p>
+<p><strong>Outcome (Y).</strong> Prolonged detention: A binary variable
+used to define prolonged detention: 1 if the stay lasted 90 days or
+longer, 0 otherwise.</p>
 <p><strong>Predictors (X).</strong></p>
 <ul>
 <li><strong>Policy period</strong> (Categorical): booked in before
@@ -440,31 +564,34 @@ January 20, 2025 (reference) or on or after January 20, 2025</li>
 <li><strong>Age</strong> (Continuous): in 10-year units. All ages are
 included (1 to 94), which includes children detained with their
 parents</li>
-<li><strong>Gender</strong> (Categorical): male (reference) or
-female</li>
+<li><strong>Sex</strong> (Categorical): male (reference) or female</li>
 <li><strong>Country of citizenship</strong> (Categorical): Mexico
 (reference), Central America, South America, and Caribbean and
 Other</li>
 <li><strong>Criminality</strong> (Categorical): Defined by ICE at
-detainee’s book-in. Other immigration immigration violations
-(reference), convicted criminal, or pending criminal charges.</li>
+detainee’s book-in. Other immigration violations (reference), convicted
+criminal, or pending criminal charges.</li>
 </ul>
 </div>
 <div id="methods" class="section level2">
 <h2>Methods</h2>
-<p>We fit logistic regression models with <code>logistic()</code>. The
-data was randomly split into a training set (80%) and a testing set
-(20%). Models were fit on the training set of data. Odds ratios were
-determined along with the 95% confidence intervals, which were obtained
-by exponentiating the estimated coefficients.</p>
+<p>We fit logistic regression models with <code>glm()</code> using
+<code>family = binomial()</code>. The data was randomly split into a
+training set (80%) and a testing set (20%). Models were fit on the
+training set of data. Odds ratios were determined along with the 95%
+confidence intervals, which were obtained by exponentiating the
+estimated coefficients.</p>
 <p>To check the model’s predictive performance, we computed the root
 mean squared error (RMSE) between the observed and predicted outcomes in
 the testing set. Then we compared it with a baseline RMSE that predicts
 the same probability of prolonged detention across the entire
-population.</p>
-<p>For the dashboard, we kept the policy period constant and fit all 16
-combinations of the other four covariates. All models used the same
-training and testing split.</p>
+population. To check that the results were stable, we repeated the
+random split 100 times and compared the RMSE of three models: a baseline
+with no predictors, a model with only the policy period, and the full
+model.</p>
+<p>For Interactive Regression, we kept the policy period constant and
+fit all 16 combinations of the other four covariates. All models used
+the same training and testing split.</p>
 </div>
 <div id="results" class="section level2">
 <h2>Results</h2>
@@ -477,68 +604,89 @@ longer. In comparison, 18.4% of detentions after January 20, 2025 lasted
 </div>
 <div id="adjusted-odds-ratios" class="section level3">
 <h3>Adjusted Odds Ratios</h3>
+<pre class="r"><code>full |&gt;
+  mutate(label = factor(label, levels = rev(term_info$label)),
+         is_policy = term == &quot;trumppost_trump_admin&quot;) |&gt;
+  ggplot(aes(x = odds_ratio, y = label, color = is_policy)) +
+  geom_vline(xintercept = 1, linetype = &quot;dashed&quot;, color = &quot;#878787&quot;) +
+  geom_errorbarh(aes(xmin = conf_low, xmax = conf_high), height = 0.25, linewidth = 0.8) +
+  geom_point(size = 3) +
+  geom_text(aes(label = sprintf(&quot;%.2f&quot;, odds_ratio)), nudge_y = 0.32, size = 3.4, show.legend = FALSE) +
+  scale_x_log10(breaks = c(0.5, 0.75, 1, 1.5, 2, 3, 5, 10), labels = c(&quot;0.5&quot;, &quot;0.75&quot;, &quot;1&quot;, &quot;1.5&quot;, &quot;2&quot;, &quot;3&quot;, &quot;5&quot;, &quot;10&quot;), limits = c(0.5, 12)) +
+  scale_color_manual(values = c(`TRUE` = brass, `FALSE` = navy), guide = &quot;none&quot;) +
+  labs(x = &quot;Odds Ratio (Log Scale)&quot;, y = NULL,
+       title = &quot;Odds Ratios for Prolonged Detention (90 Days or Longer)&quot;,
+       subtitle = &quot;Full Model With All Predictors.\nReference Groups: Pre-Trump Administration, Male, Mexico, Other Immigration Violator.&quot;) +
+  theme_site()</code></pre>
 <p><img src="regression_files/figure-html/forest-1.png" alt="" width="1350" style="display: block; margin: auto;" /></p>
+<pre class="r"><code>full |&gt;
+  mutate(label = factor(label, levels = term_info$label),
+         `Odds Ratio (95% CI)` = sprintf(&quot;%.2f (%.2f to %.2f)&quot;, odds_ratio, conf_low, conf_high),
+         `p-value` = if_else(p.value &lt; 0.001, &quot;&lt; 0.001&quot;, sprintf(&quot;%.3f&quot;, p.value))) |&gt;
+  arrange(label) |&gt;
+  select(Predictor = group, Level = label, `Odds Ratio (95% CI)`, `p-value`) |&gt;
+  knitr::kable(align = &quot;llcc&quot;)</code></pre>
 <table>
 <colgroup>
-<col width="20%" />
-<col width="37%" />
-<col width="30%" />
-<col width="12%" />
+<col width="29%" />
+<col width="32%" />
+<col width="26%" />
+<col width="11%" />
 </colgroup>
 <thead>
 <tr class="header">
 <th align="left">Predictor</th>
 <th align="left">Level</th>
-<th align="center">Odds ratio (95% CI)</th>
+<th align="center">Odds Ratio (95% CI)</th>
 <th align="center">p-value</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td align="left">Policy period</td>
-<td align="left">Post-Trump administration</td>
+<td align="left">Policy Period</td>
+<td align="left">Post-Trump Administration</td>
 <td align="center">1.52 (1.49 to 1.55)</td>
 <td align="center">&lt; 0.001</td>
 </tr>
 <tr class="even">
 <td align="left">Age</td>
-<td align="left">Age (per 10 years)</td>
+<td align="left">Age (per 10 Years)</td>
 <td align="center">1.09 (1.08 to 1.10)</td>
 <td align="center">&lt; 0.001</td>
 </tr>
 <tr class="odd">
-<td align="left">Gender</td>
+<td align="left">Sex</td>
 <td align="left">Female</td>
 <td align="center">0.78 (0.76 to 0.80)</td>
 <td align="center">&lt; 0.001</td>
 </tr>
 <tr class="even">
-<td align="left">Citizenship</td>
+<td align="left">Country of Citizenship</td>
 <td align="left">Central America</td>
 <td align="center">2.21 (2.15 to 2.28)</td>
 <td align="center">&lt; 0.001</td>
 </tr>
 <tr class="odd">
-<td align="left">Citizenship</td>
+<td align="left">Country of Citizenship</td>
 <td align="left">South America</td>
 <td align="center">3.26 (3.16 to 3.37)</td>
 <td align="center">&lt; 0.001</td>
 </tr>
 <tr class="even">
-<td align="left">Citizenship</td>
-<td align="left">Caribbean and other</td>
+<td align="left">Country of Citizenship</td>
+<td align="left">Caribbean and Other</td>
 <td align="center">8.81 (8.55 to 9.08)</td>
 <td align="center">&lt; 0.001</td>
 </tr>
 <tr class="odd">
 <td align="left">Criminality</td>
-<td align="left">Convicted criminal</td>
+<td align="left">Convicted Criminal</td>
 <td align="center">1.81 (1.76 to 1.85)</td>
 <td align="center">&lt; 0.001</td>
 </tr>
 <tr class="even">
 <td align="left">Criminality</td>
-<td align="left">Pending charges</td>
+<td align="left">Pending Charges</td>
 <td align="center">1.97 (1.92 to 2.03)</td>
 <td align="center">&lt; 0.001</td>
 </tr>
@@ -549,20 +697,29 @@ January 20, 2025 had <strong>1.52 times the odds</strong> (95% CI: 1.49
 to 1.55) of prolonged detention compared to those booked before.</p>
 </div>
 <div id="crude-and-adjusted-estimates" class="section level3">
-<h3>Crude and adjusted estimates</h3>
-<p>In the crude model (only policy-period), the post-policy period was
-associated with higher odds of prolonged detention is 1.44 (95% CI: 1.41
-to 1.47). Across all models, it ranges from 1.32 to 1.86 and stayed
-above the null value of 1. The largest change in came from adding the
-predictor country of citizenship, which raised the odds ratio the most.
-In the testing set, Mexican citizens made up 23% of stays before January
-20, 2025 and 38% after, and they had the lowest odds of prolonged
-detention. Without adjusting for citizenship, this shift toward Mexican
-citizens partially hides the increase.</p>
+<h3>Crude and Adjusted Estimates</h3>
+<p>In the crude model (only the policy period), the odds ratio for the
+post-policy period was 1.44 (95% CI: 1.41 to 1.47). Across all models,
+it ranges from 1.32 to 1.86 and stayed above the null value of 1. The
+largest change came from adding the predictor country of citizenship,
+which raised the odds ratio the most. In the testing set, Mexican
+citizens made up 23% of stays before January 20, 2025 and 38% after, and
+they had the lowest odds of prolonged detention. Without adjusting for
+citizenship, this shift toward Mexican citizens partially hides the
+increase.</p>
 </div>
 <div id="prediction-performance" class="section level3">
 <h3>Prediction Performance</h3>
-<p><img src="regression_files/figure-html/violin-1.png" alt="" width="1200" style="display: block; margin: auto;" /></p>
+<pre class="r"><code>r$cv_rmse |&gt;
+  ggplot(aes(x = model, y = rmse, fill = model)) +
+  geom_violin(alpha = 0.6, color = navy, linewidth = 0.4) +
+  geom_boxplot(width = 0.08, fill = &quot;white&quot;, outlier.shape = NA, color = navy) +
+  scale_fill_manual(values = c(&quot;Baseline&quot; = &quot;#b3b3b3&quot;, &quot;Policy Only&quot; = brass, &quot;Full Model&quot; = navy), guide = &quot;none&quot;) +
+  labs(x = &quot;Regression Model&quot;, y = &quot;Root Mean Squared Error (RMSE)&quot;,
+       title = &quot;Prediction Error by Model&quot;,
+       subtitle = &quot;RMSE Across 100 Cross-Validation Splits. Lower Is Better.&quot;) +
+  theme_site()</code></pre>
+<p><img src="regression_files/figure-html/cv-violin-1.png" alt="" width="1200" style="display: block; margin: auto;" /></p>
 <p>To evaluate how well our model performs at predicting prolonged
 detention, we calculated the Root Mean Squared Error (RMSE), which, in
 simple terms, the lower this value, the closer our predictions tend to
@@ -575,15 +732,14 @@ variables improved predictive performance, although not by much.
 Repeating the training and testing split 100 times gave the same result:
 the full model had a lower RMSE than the baseline in every split, while
 a model with only the policy period barely improved on the baseline.</p>
-<p>The violin plot of predicted probabilities helps us visualize this.
-Ideally, our model would assign higher probabilities to stays that
-turned out to be prolonged than to those that did not. While this
-pattern can be observed, the two distributions still overlap
-considerably. This suggests that other factors not captured by our
-model, and not available in the ICE detention data, help explain why
-some people are detained for 90 days or longer. These may include legal
-representation, asylum claims, or court backlogs, but our data cannot
-tell us which.</p>
+<p>The violin plot shows the RMSE of each model across 100 random
+training and testing splits. The full model had the lowest RMSE in every
+split, while the model with only the policy period performed almost the
+same as the baseline. The improvement is small, which suggests that
+other factors not captured by our model, and not available in the ICE
+detention data, help explain why some people are detained for 90 days or
+longer. These may include legal representation, asylum claims, or court
+backlogs, but our data cannot tell us which.</p>
 </div>
 </div>
 <div id="interpretation" class="section level2">
@@ -599,10 +755,10 @@ for South American citizens, and 2.2 times higher for Central American
 citizens. A note is that Caribbean and Other includes all citizens from
 Caribbean countries and all other nationalities because both categories
 were quite small.</p></li>
-<li><p>Individuals with criminal convictions ohad higher odds of
-prolonged detention compared to those other immigration violations.
-Women also had lower odds than men of prolonged detention, and the odds
-rose slightly with age.</p></li>
+<li><p>Individuals with criminal convictions had higher odds of
+prolonged detention compared to other immigration violators. Women also
+had lower odds than men of prolonged detention, and the odds rose
+slightly with age.</p></li>
 </ul>
 <p>These are associations, not causal effects.</p>
 <p>The code is in the <code>part2_regression</code> folder of our <a
@@ -613,13 +769,6 @@ repository</a>.</p>
 <div class="site-footer">
   <div class="footer-title">What Happens After They Are Gone?</div>
   <div>P8105 Data Science I final project, Columbia University Mailman School of Public Health, Fall 2026</div>
-  <div style="margin-top:8px;">
-    Data: <a href="https://deportationdata.org/data/processed/ice.html" target="_blank">Deportation Data Project</a>
-    &nbsp;&middot;&nbsp;
-    Code: <a href="https://github.com/ninaknits/Final_Project.github.io" target="_blank">GitHub repository</a>
-    &nbsp;&middot;&nbsp;
-    <a href="https://wil-cao.shinyapps.io/detainmenttrend/" target="_blank">Interactive dashboard</a>
-  </div>
 </div>
 
 <script>
@@ -664,6 +813,11 @@ $(document).ready(function () {
 </script>
 
 <!-- code folding -->
+<script>
+$(document).ready(function () {
+  window.initializeCodeFolding("hide" === "show");
+});
+</script>
 
 <script>
 $(document).ready(function ()  {

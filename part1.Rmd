@@ -3,161 +3,29 @@ title: "Part 1: Detention Trends"
 ---
 
 ```{r setup, include = FALSE}
-knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE,
-                      fig.align = "center", dpi = 150, fig.retina = 2)
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
 library(dplyr)
-library(tidyr)
-library(ggplot2)
-library(maps)
 
-data_dir <- "part1_graphs/data_processed"
-national    <- readRDS(file.path(data_dir, "q1_national_month.rds"))
-composition <- readRDS(file.path(data_dir, "q1_composition_month.rds"))
-country     <- readRDS(file.path(data_dir, "q1_country_month.rds"))
-facility    <- readRDS(file.path(data_dir, "q1_facility_month.rds"))
-
-policy_date <- as.Date("2025-01-20")
-comma <- function(x) format(round(x), big.mark = ",", trim = TRUE)
-pct_at <- function(cat, m) composition |> filter(category == cat, month == m) |> pull(pct)
-
-first_m <- min(national$month); last_m <- max(national$month); jan25 <- as.Date("2025-01-01")
-lab <- function(m) national$month_label[national$month == m]
-
-# Site colors
-navy <- "#13233a"; brass <- "#a8834a"; muted <- "#6b6f76"; rule <- "#e4ddd0"
-
-theme_site <- function(base_size = 12) {
-  theme_minimal(base_size = base_size) +
-    theme(
-      text             = element_text(color = "#1d2733"),
-      plot.title       = element_text(face = "bold", size = base_size + 2, color = navy),
-      plot.subtitle    = element_text(color = muted, margin = margin(b = 10)),
-      plot.caption     = element_text(color = muted, size = base_size - 3, hjust = 0),
-      strip.text       = element_text(face = "bold", color = navy, hjust = 0),
-      panel.grid.minor = element_blank(),
-      panel.grid.major.x = element_blank(),
-      panel.grid.major.y = element_line(color = "#ebe6dc"),
-      axis.title       = element_text(color = muted),
-      plot.background  = element_rect(fill = "white", color = NA)
-    )
-}
-
-# Shaded period after January 20, 2025
-after_policy <- annotate("rect", xmin = policy_date, xmax = last_m + 31,
-                         ymin = -Inf, ymax = Inf, fill = brass, alpha = 0.07)
-policy_line  <- geom_vline(xintercept = policy_date, linetype = "dashed", color = brass, linewidth = 0.5)
+# Used for the share of "Other" countries mentioned below
+country <- readRDS("part1_graphs/data_processed/q1_country_month.rds")
 ```
 
-Part 1 describes how ICE detention changed from **October 2022 to July 2026**: how many individuals were held, how many were newly booked in, who they were, and where they were held. January 20, 2025, when federal immigration enforcement policy changed, is marked in every chart.
+Part 1 describes how ICE detention changed from October 2022 to July 2026: how many people were held, how many were newly booked in, who they were, and where they were held. The figures are presented in the [report](report.html), and every month can be explored in Interactive Trends.
 
 <div class="callout">
-<div class="kicker">Interactive dashboard</div>
+<div class="kicker">Interactive Trends</div>
 <h3> Explore Spatial and Temporal Detention Trends Yourself </h3>
 <p>Move the month slider (or press play) to watch the map, trend lines, bar chart, and pie chart change together. Hover over any facility on the map for additional details.</p>
-<a class="btn-brass" href="https://wil-cao.shinyapps.io/detainmenttrend/" target="_blank">Open the dashboard in a new tab</a>
+<a class="btn-brass" href="https://wil-cao.shinyapps.io/detainmenttrend/" target="_blank">Open Interactive Trends in a new tab</a>
 </div>
 
-## Key Patterns
+## Research Question
 
-### How Many People Were Detained?
+How have ICE detention patterns changed? How did the number of people detained, bookings, and the detention population characteristics change from October 2022 to July 2026, after Trump's inauguration in January 2025?
 
-```{r fig-volume, fig.width = 9, fig.height = 6}
-national |>
-  select(month, `People held on an average day` = total_adp,
-         `People newly booked in during the month` = book_ins) |>
-  pivot_longer(-month, names_to = "measure", values_to = "value") |>
-  ggplot(aes(month, value)) +
-  after_policy + policy_line +
-  geom_line(color = navy, linewidth = 0.9) +
-  geom_point(color = navy, size = 1.2) +
-  facet_wrap(~measure, ncol = 1, scales = "free_y") +
-  scale_y_continuous(labels = scales::comma, limits = c(0, NA)) +
-  scale_x_date(date_breaks = "6 months", date_labels = "%b %Y") +
-  labs(x = NULL, y = NULL,
-       title = "ICE Detention Grew Sharply After January 2025",
-       subtitle = "Monthly Totals, October 2022 to July 2026. Shaded Area: After January 20, 2025.") +
-  theme_site()
-```
+## How to Read Interactive Trends
 
-<p class="fig-note">On an average day, ICE held about `r comma(national$total_adp[national$month == first_m])` people in `r lab(first_m)`, `r comma(national$total_adp[national$month == jan25])` in `r lab(jan25)`, and `r comma(national$total_adp[national$month == last_m])` in `r lab(last_m)`. Monthly book-ins rose from `r comma(national$book_ins[national$month == jan25])` in `r lab(jan25)` to `r comma(national$book_ins[national$month == last_m])` in `r lab(last_m)`.</p>
-
-### Who Was Booked In?
-
-```{r fig-who, fig.width = 10, fig.height = 3.8}
-bind_rows(
-  composition |> filter(category == "No conviction") |>
-    transmute(month, measure = "No criminal conviction (%)", value = pct),
-  composition |> filter(category == "Female") |>
-    transmute(month, measure = "Female (%)", value = pct),
-  national |> transmute(month, measure = "Mean age (years)", value = mean_age)
-) |>
-  mutate(measure = factor(measure, levels = c("No criminal conviction (%)", "Female (%)", "Mean age (years)"))) |>
-  ggplot(aes(month, value)) +
-  after_policy + policy_line +
-  geom_line(color = navy, linewidth = 0.9) +
-  facet_wrap(~measure, nrow = 1, scales = "free_y") +
-  scale_x_date(date_breaks = "1 year", date_labels = "%Y") +
-  labs(x = NULL, y = NULL,
-       title = "The Makeup of People Booked in Detention Centers Also Changed",
-       subtitle = "Among People Newly Booked into Detention Each Month") +
-  theme_site(11)
-```
-
-<p class="fig-note">The share of women fell from `r round(pct_at("Female", first_m))`% in `r lab(first_m)` to `r round(pct_at("Female", last_m))`% in `r lab(last_m)`, and the mean age rose from `r round(national$mean_age[national$month == first_m], 1)` to `r round(national$mean_age[national$month == last_m], 1)` years. The share with no criminal conviction was `r round(pct_at("No conviction", first_m))`% in `r lab(first_m)`, `r round(pct_at("No conviction", jan25))`% in `r lab(jan25)`, and `r round(pct_at("No conviction", last_m))`% in `r lab(last_m)`.</p>
-
-### Where Were They From? 
-
-```{r fig-country, fig.width = 10, fig.height = 6.2}
-country |>
-  ggplot(aes(month, pct)) +
-  after_policy + policy_line +
-  geom_area(fill = navy, alpha = 0.12) +
-  geom_line(color = navy, linewidth = 0.7) +
-  facet_wrap(~country, ncol = 4, scales = "free_y") +
-  scale_x_date(date_breaks = "1 year", date_labels = "%Y") +
-  scale_y_continuous(labels = function(x) paste0(x, "%"), limits = c(0, NA)) +
-  labs(x = NULL, y = NULL,
-       title = "Share of Monthly Book-Ins by Detainee's Country of Citizenship",
-       subtitle = "Top 10 countries Over the Whole Study Period, Plus the Remaing Countries Labelled as Other. Each Panel Has its Own Scale.") +
-  theme_site(10.5)
-```
-
-<p class="fig-note">Mexico was the largest group throughout. Its share was `r round(country$pct[country$country == "Mexico" & country$month == first_m])`% in `r lab(first_m)` and `r round(country$pct[country$country == "Mexico" & country$month == last_m])`% in `r lab(last_m)`.</p>
-
-### Where Were People Held?
-
-```{r fig-map, fig.width = 10, fig.height = 3.4}
-states <- map_data("state")
-snap <- facility |>
-  filter(month %in% c(first_m, last_m),
-         longitude > -125, longitude < -66, latitude > 24, latitude < 50) |>   # contiguous U.S.
-  mutate(month_label = factor(month_label, levels = c(lab(first_m), lab(last_m))))
-
-ggplot() +
-  geom_polygon(data = states, aes(long, lat, group = group),
-               fill = "#efebe3", color = "white", linewidth = 0.3) +
-  geom_point(data = snap |> arrange(desc(adp)),
-             aes(longitude, latitude, size = adp),
-             color = navy, alpha = 0.45, stroke = 0) +
-  scale_size_area(max_size = 11, breaks = c(250, 1000, 2000), labels = scales::comma,
-                  name = "People held on\nan average day") +
-  coord_quickmap() +
-  facet_wrap(~month_label) +
-  labs(title = "Detention Facilities and Their Average Daily Population",
-       subtitle = "Contiguous United States. The Same Circle Scale in Both Months.") +
-  theme_void(base_size = 11) +
-  theme(plot.title = element_text(face = "bold", color = navy, size = 13),
-        plot.subtitle = element_text(color = muted, margin = margin(b = 8)),
-        strip.text = element_text(face = "bold", color = navy, size = 12),
-        legend.title = element_text(color = muted, size = 9),
-        plot.background = element_rect(fill = "white", color = NA))
-```
-
-<p class="fig-note">The interactive dashboard shows every month, the change from the previous month for each facility, and the election results of each state.</p>
-
-## How to Read the Dashboard
-
-The shiny [dashboard](https://wil-cao.shinyapps.io/detainmenttrend/) is meant for the user to visualize how demographic, and spatial trends vary over time by allowing the user to pick a month within the time period October 2022 and July 2026 via a slider function. It is split into 3 sections: 
+The shiny [Interactive Trends](https://wil-cao.shinyapps.io/detainmenttrend/) is meant for the user to visualize how demographic, and spatial trends vary over time by allowing the user to pick a month within the time period October 2022 and July 2026 via a slider function. It is split into 3 sections: 
 
 ### Map of Detention Facilities
 

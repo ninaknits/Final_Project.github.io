@@ -9,10 +9,9 @@
 <meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
 
 
-<meta name="author" content="Athena Li (al4922), Qixuan Cao (qc2385), Diego Antonio Quintana Licona (daq2107), Sania Sheifuddin (sm5975), Nina Knitowski (nck2132)" />
 
 
-<title>Report</title>
+<title>What Happens After They Are Gone?</title>
 
 <script src="site_libs/header-attrs-2.32/header-attrs.js"></script>
 <script src="site_libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
@@ -340,12 +339,22 @@ div.tocify {
 </li>
       </ul>
       <ul class="nav navbar-nav navbar-right">
-        <li>
-  <a href="https://wil-cao.shinyapps.io/detainmenttrend/">
+        <li class="dropdown">
+  <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
     <span class="fa fa-chart-line"></span>
      
-    Dashboard
+    Interactive
+     
+    <span class="caret"></span>
   </a>
+  <ul class="dropdown-menu" role="menu">
+    <li>
+      <a href="https://wil-cao.shinyapps.io/detainmenttrend/">Interactive Trends</a>
+    </li>
+    <li>
+      <a href="https://wil-cao.shinyapps.io/regression-analysis/">Interactive Regression</a>
+    </li>
+  </ul>
 </li>
 <li>
   <a href="https://github.com/ninaknits/Final_Project.github.io">
@@ -370,102 +379,1067 @@ div.tocify {
 
 
 
-<h1 class="title toc-ignore">Report</h1>
-<h3 class="subtitle">What Happens After They Are Gone? An Analysis of
-ICE Detentions and Their Political Context (2022–2026)</h3>
-<h4 class="author">Athena Li (al4922), Qixuan Cao (qc2385), Diego
-Antonio Quintana Licona (daq2107), Sania Sheifuddin (sm5975), Nina
-Knitowski (nck2132)</h4>
+<h1 class="title toc-ignore">What Happens After They Are Gone?</h1>
+<h3 class="subtitle">An Analysis of ICE Detentions In Their Political
+Context (2022–2026)</h3>
 
 </div>
 
 
-<div class="placeholder">
-<p><b>Draft in progress</b><br> The full report will be added here.</p>
+<div id="introduction" class="section level2">
+<h2>1. Introduction</h2>
+<p>From violence on the streets to forcefully separating parents and
+children, there are countless anecdotes of ICE misconduct when enforcing
+their tasks, sometimes exposing the public to brutality in broad
+daylight. While public media usually focuses on the moments ICE arrests
+someone, there is less visibility on what happens after. Beyond the
+detention itself, we ask: what about the detainees? We wish to shift
+back to focusing on the people themselves.</p>
+<p>To better understand how detention patterns have changed since
+Trump’s inauguration in January 2025, we analyzed and visualized
+detention center hotspots across the US between 2022 and 2026, as well
+as demographic trends among those detained. We also built a regression
+model to identify which characteristics increased the likelihood of a
+prolonged detention stay, defined as 90 days or more (see the following
+sections for rationale).</p>
+<p>To do this, our project was divided into two Parts referenced
+throughout this report:</p>
+<p><strong>Part I: Who is detained, where, and what has Trump
+changed?</strong><br> We provide visibility on demographic composition,
+geographical distribution, and changing patterns of immigration
+detention.</p>
+<p><strong>Part II: What happens once these people are
+detained?</strong><br> We assess how long people remain in detention and
+the likelihood of prolonged detention.</p>
 </div>
 <div id="motivation" class="section level2">
-<h2>Motivation</h2>
-<div class="placeholder">
-<b>Coming soon</b>
-</div>
+<h2>2. Motivation</h2>
+<p>Since the beginning of President Donald Trump’s second term in
+January 2025, immigration enforcement and detention in the US have
+significantly expanded, reaching record levels. As part of the One Big
+Beautiful Bill Act signed in July 2025, Trump provided an additional
+$170.7 billion in supplemental immigration enforcement funding over four
+years, including funding for detention and deportation through the US
+Immigration and Customs Enforcement, better known as ICE (Kerwin, 2026).
+Of this total, $45 billion was allocated to constructing new detention
+facilities (Kerwin, 2026). In mid-2025, the administration also
+restricted access to bond hearings, which forced those whom ICE arrested
+to wait in detention centers for their trials. As fewer people are
+released, detention stays are getting unusually long, with the average
+detention length reaching 74 days as of March 2026 (Kaste, 2026).</p>
+<p>Alongside Trump’s changes to immigration policy and increased funding
+for immigration enforcement, we have seen a dramatic increase in
+ICE-related arrests and the number of individuals in ICE custody. At the
+start of Trump’s second term in January 2025, about 39,000 individuals
+were in ICE custody, and by July 2026, this number increased to 65,765
+individuals (Chishti &amp; Lacarte, 2025; TRAC Immigration, 2026).
+Looking at daily arrest rates reveals a similar trend: right before the
+start of Trump’s second term, ICE conducted an average of 303 daily
+arrests. Between January 2025 and March 2026, arrests surged to an
+average of 953 per day—a 215% increase (East et al., 2026). The rapid
+increase in ICE arrests has also led to more individuals without
+criminal records being detained, with 70.6% of current detainees not
+having any criminal convictions (TRAC Immigration, 2026). These unusual
+patterns motivated us to look more closely at who is entering the
+detention system.</p>
+<p>Length of detention has serious implications for the health and
+overall well-being of those detained. A systematic review of 26 studies
+found consistently high levels of anxiety, depression, and
+post-traumatic stress disorder among detained adults and children (von
+Werthern et al., 2018). Across detention centers globally and within the
+US, longer periods of detention in immigration enforcement were
+associated positively with poor mental health (von Werthern et al.,
+2018). Zooming into US ICE detention reveals a similar trend: longer
+detention led to poorer mental well-being, self-rated health, and
+exacerbated chronic disorders like PTSD (Saadi et al., 2025).</p>
+<p>Additionally, the implications of detention duration extend beyond
+the detainee. Family separation is one of the driving issues of mental
+distress for detainees, their relatives, and their communities. As of
+July 2026, an estimated 257,000 children have at least one parent
+detained, including 191,000 children who are US citizens (Cancian et
+al., 2026).</p>
+<p>Therefore, our project aims to describe how trends in detention
+across time and geographic areas in the US changed between 2022 and
+2026, focusing on identifying characteristics associated with prolonged
+detention, which we defined as a detention stay lasting 90 days or more.
+The rationale for selecting our 90-day threshold is further discussed in
+the Additional Analyses section of this report.</p>
 </div>
 <div id="related-work" class="section level2">
-<h2>Related Work</h2>
-<div class="placeholder">
-<b>Coming soon</b>
-</div>
+<h2>3. Related Work</h2>
+<p>News coverage since January 2025 of ICE-related violence, overcrowded
+detention centers, and rising arrests inspired this project. To look
+beyond the headlines, we reviewed research on who enters immigration
+detention and what happens to them once detained.</p>
+<p>Kerwin et al. (2015) analyzed everyone in ICE custody on a single
+night in September 2012. They found that detention was concentrated in a
+few states and it relied heavily on for-profit facilities. ICE held many
+people for long periods: 12% had been detained for more than six months
+and just 61% of those individuals had criminal convictions. We used this
+study as a historical benchmark for who is detained and where.</p>
+<p>Ryo and Peacock (2018) conducted the first national study of
+detention length, using ICE records from fiscal year 2015. Adults were
+detained for 38 days on average, but thousands were detained for months
+or years, especially in privately operated and remote facilities. This
+study motivated our model of detention length.</p>
+<p>More recently, East et al. (2026) documented the scale of ICE arrests
+from 2015 to 2026, showing that the share of people arrested with
+criminal convictions fell even as arrests increased. Therefore, we
+considered how trends of detainees with criminal convictions changed
+over time.</p>
+<p>The Vera Institute’s ICE Detention Trends tool (Vera Institute of
+Justice, 2025) inspired the design of our interactive map to help
+summarize these trends.</p>
 </div>
 <div id="initial-questions" class="section level2">
-<h2>Initial Questions</h2>
-<div class="placeholder">
-<b>Coming soon</b>
-</div>
+<h2>4. Initial Questions</h2>
+<p>Our original proposal planned to analyze ICE misconduct records
+obtained through the Freedom of Information Act (FOIA) to evaluate
+geographical trends over time in ICE misconduct, arrests, and detention.
+The data was contained in a publicly available dataset on Airtable.
+However, the data was deleted from the website a few days after we found
+it; despite this, preliminary exploratory analysis helped us determine
+that it had too few entries (414 observations) and spanned only the
+period before Trump took office. Thus, it was not deemed appropriate for
+our intended analysis. This highlighted one of our main difficulties:
+accessing publicly available records on ICE arrests and detainment,
+which often change or disappear without notice.</p>
+<p>Therefore, we shifted gears to focus on individual-level ICE
+detention records, which provided a much larger data source (543,708
+entries, used for our regression analyses described in subsequent
+sections). Faculty at Columbia University’s School of International and
+Public Affairs directly supported the procurement of these records (see
+Data section). The records allowed us to evaluate geographic trends over
+time and detention length, as well as explore the characteristics of the
+people entering the detention system. This shift in data sourcing
+prompted a pivot in our project from “What circumstances surround ICE
+arrests?” To “What happens after detention?”</p>
+<p>In the end we chose to focus on two complementary research questions
+which guide each part of our project, respectively:</p>
+<ol style="list-style-type: decimal">
+<li>How have ICE detention patterns changed? How did the number of
+people detained, bookings, and the detention population change from
+October 2022 to July 2026, after Trump’s inauguration in January
+2025?</li>
+<li>Who experiences prolonged detention and how does detention length
+differ between admission dates before and after the start of the current
+Trump Administration? Among people booked into ICE detention, which
+characteristics (age, sex, country of citizenship, and criminality) are
+associated with being detained for 90 days or more?</li>
+</ol>
+<p>Together, these questions helped us trace how immigration detention
+has expanded and how this has affected subgroups differently. In this
+way, we moved away from media sensationalism to data-driven results.</p>
 </div>
 <div id="data" class="section level2">
-<h2>Data</h2>
-<div id="sources" class="section level3">
-<h3>Sources</h3>
-<div class="placeholder">
-<b>Coming soon</b>
-</div>
+<h2>5. Data</h2>
+<p>Our main data source is the individual-level ICE detention data
+published by the <a href="https://deportationdata.org/">Deportation Data
+Project</a>, which obtains the records from ICE through the FOIA
+requests and litigation procedures, processing them into analysis-ready
+files (<a
+href="https://deportationdata.org/docs/ice/codebook.html">codebook</a>).
+The records are all anonymized; each row describes a detention
+experience without having to name the individual. We downloaded the
+files directly from the project’s website, so no formal web scraping was
+required. We focused on the datasets called detention stints (time in a
+single facility) and detention stays (total time in detention regardless
+of transfers).</p>
+<p>We used the following four data files:</p>
+<p class="tab-cap">
+<b>Table 1.</b> Data files used in this project.
+</p>
+<table>
+<colgroup>
+<col width="33%" />
+<col width="33%" />
+<col width="33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>File</th>
+<th>What does each row represent?</th>
+<th>What is it used for?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Detention stints</td>
+<td>Period of time a person spends in a single facility.</td>
+<td>Facility map and average daily population (Part I).</td>
+</tr>
+<tr class="even">
+<td>Detention stays</td>
+<td>Total period of continuous detention, regardless of number of
+facilities the person has moved through.</td>
+<td>Trends and demographics (Part I).</td>
+</tr>
+<tr class="odd">
+<td>Facilities</td>
+<td>Individual detention facility.</td>
+<td>Facility names, locations, latitude and longitude (Part I).</td>
+</tr>
+<tr class="even">
+<td>Individual stays extract (<code>detention_stays_half.csv.gz</code>
+from Columbia faculty)</td>
+<td>Individual person-stay.</td>
+<td>Regression analysis (Part II).</td>
+</tr>
+</tbody>
+</table>
+<p>The regression file (<code>detention_stays_half.csv.gz</code>) was
+compiled from Deportation Data Project records by Prof. Harold Stolper
+of Columbia’s School of International and Public Affairs, who kindly
+shared it with our team and introduced us to the Deportation Data
+Project.</p>
+<div id="election-results" class="section level3">
+<h3>5.1. Election Results</h3>
+<p>To give political context on the US map in Interactive Trends, we
+compiled state-level results from the 2020 presidential election, the
+2022 U.S. House elections (statewide total vote), and the 2024
+presidential election, and labeled each state as Democratic (blue) or
+Republican (red). These results are background information only and do
+not show which states made more arrests. The state where a facility is
+located is also not necessarily where people were arrested because ICE
+detainees are routinely transferred to facilities in other states. We
+intended to provide political and geographical context for the user, not
+to establish any causality between voting patterns and immigration
+enforcement.</p>
 </div>
 <div id="study-period" class="section level3">
-<h3>Study Period</h3>
-<div class="placeholder">
-<b>Coming soon</b>
+<h3>5.2. Study Period</h3>
+<p>The descriptive analysis (Part I) covers October 1, 2022, to July 31,
+2026 (46 months). The detention records end on August 6, 2026, so August
+2026 was excluded since it represented an incomplete month. The
+regression analysis (Part II) uses an extract of the detention stays
+dataset (<code>detention_stays_half.csv.gz</code>) containing detention
+records through March 10, 2026 (see further description above). We
+restricted our analysis to detention stays beginning between October 1,
+2022 and December 10, 2025, to ensure each observation had at least 90
+days of potential follow-up, as required by our definition of prolonged
+detention.</p>
+<p>These time periods were chosen because the data were available and
+complete during this period, allowing for comparative analysis before
+and after the start of Trump’s second term on January 20, 2025. Although
+the start of Trump’s second term is not exactly in the middle of this
+period, the descriptive analysis window includes 27 complete months
+before the start of his second presidential term and 19 months after
+(counting January 2025).</p>
+</div>
+<div id="data-cleaning-and-processing" class="section level3">
+<h3>5.3. Data Cleaning and Processing</h3>
+<div id="part-1-monthly-summaries" class="section level4">
+<h4>5.3.1. Part 1: Monthly Summaries</h4>
+<div id="cleaning-the-records" class="section level5">
+<h5>Cleaning the Records</h5>
+<p>We started with the Detention stint data file from the Deportation
+Data Project. We removed records that the Deportation Data Project
+flagged as likely duplicates. We treated records with no book-out date
+as people still in detention, and we counted their time in detention up
+to the last date in the data. This allowed us to include individuals who
+remained in detention when the data were collected.</p>
+</div>
+<div id="measuring-facility-size" class="section level5">
+<h5>Measuring Facility Size</h5>
+<p>To measure how many people each facility held, we calculated the
+average daily population (ADP) of each detention center. To calculate
+ADP, we split each stint into the months it covers, added up the days
+people spent in each facility that month, and divided by the number of
+days in the month. Adding up all facilities’ ADP gives the national ADP.
+We then compared each facility’s ADP with the previous month. An
+increase of more than 10% was labeled an increase, a drop of more than
+10% a decrease, and anything in between was labeled no clear change.
+Facilities that held fewer than 5 people the month before were not
+compared, because percentage changes on such small numbers can be
+misleading.</p>
+</div>
+<div id="describing-new-detentions" class="section level5">
+<h5>Describing New Detentions</h5>
+<p>To describe who was detained, we used stays instead of stints so that
+a person moving between facilities is counted only once. We grouped
+stays by the month they began and calculated the number of new book-ins,
+the average age of people booked in, and the share of people by sex,
+criminal record, and country of citizenship. Criminal record was grouped
+into three categories: no conviction, nonviolent conviction, and violent
+conviction. People whose sex was recorded as “Unknown” (about 0.03%)
+were left out of the sex breakdown. For our country of citizenship
+variable, we kept the ten most common countries (Mexico, Guatemala,
+Honduras, Venezuela, Colombia, Ecuador, El Salvador, Nicaragua, Peru,
+and the Dominican Republic) and grouped all others as “Other” to keep
+the categories consistent month to month.</p>
+</div>
+<div id="preparing-the-map" class="section level5">
+<h5>Preparing the Map</h5>
+<p>Facilities without location coordinates (about 6% of detention
+records) could not be shown on the map but are still included in the
+national totals. They were left off the map because they represented
+temporary detention centers with no trends over our entire observed
+period. For the election colors, each month was matched to the most
+recent election before it: the 2020 presidential election for
+October–November 2022, the 2022 House vote for December 2022–November
+2024, and the 2024 presidential election from December 2024 onward.</p>
 </div>
 </div>
-<div id="cleaning-and-processing" class="section level3">
-<h3>Cleaning and Processing</h3>
-<div class="placeholder">
-<b>Coming soon</b>
+<div id="part-2-regression" class="section level4">
+<h4>5.3.2. Part 2: Regression</h4>
+<div id="cleaning-of-records" class="section level5">
+<h5>Cleaning of Records</h5>
+<p>We followed a similar approach to describing new detentions as in
+Part I. Rather than using stints—again, time spent in a single detention
+facility—our regression analysis used stays because we were interested
+in the total time someone spent in ICE detention, regardless of how many
+facilities they were transferred between. Using stints may have counted
+a single detention multiple times, affecting our analysis of detention
+duration. We also explored how our data observations changed after
+applying our inclusion and exclusion criteria.</p>
+</div>
+<div id="inclusion-and-exclusion-criteria" class="section level5">
+<h5>Inclusion and Exclusion Criteria</h5>
+<p>As previously mentioned, we carried out the regression analysis using
+the detention stays extract (<code>detention_stays_half.csv.gz</code>).
+The compiled data set contains detentions up until March 10, 2026;
+however, due to our definition of a prolonged stay (90 days or more in
+detention), we restricted our sample to stays that began between October
+1, 2022 and December 10, 2025, so that every newly booked-in detainee
+could be followed for at least 90 days. People booked in after December
+10, 2025 were excluded at this step, because they could not yet have
+been detained for 90 days by the end of the data.</p>
+<p>Within this window, people who had not been booked out by March 10,
+2026, as well as those booked out after that date, had already been
+detained for at least 90 days. We kept these stays and counted them as
+prolonged detention rather than excluding them, because excluding them
+would have removed prolonged stays, most of them from the period after
+January 20, 2025. For stays that had ended, we required a valid
+detention duration: we excluded observations with missing or negative
+durations or with release dates that came before admission dates. We
+also excluded a small number of records with sex recorded as unknown or
+age recorded as 0. After we selected our variables of interest and
+completed the appropriate categorization processes, we excluded
+observations with missing values for any variable included in our
+regression model. Table 2 shows the number of stays remaining after each
+step.</p>
+<p class="tab-cap">
+<b>Table 2.</b> Number of detention stays remaining after each inclusion
+step (Part II).
+</p>
+<pre class="r"><code>r$flow |&gt;
+  knitr::kable(
+    col.names = c(&quot;All Records&quot;, &quot;Booked in During the Study Window&quot;, &quot;Valid Stays&quot;, &quot;Analytical Sample&quot;),
+    format.args = list(big.mark = &quot;,&quot;), align = &quot;c&quot;)</code></pre>
+<table>
+<colgroup>
+<col width="16%" />
+<col width="43%" />
+<col width="16%" />
+<col width="23%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="center">All Records</th>
+<th align="center">Booked in During the Study Window</th>
+<th align="center">Valid Stays</th>
+<th align="center">Analytical Sample</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="center">543,708</td>
+<td align="center">477,893</td>
+<td align="center">477,707</td>
+<td align="center">477,707</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="variable-categorization" class="section level5">
+<h5>Variable Categorization</h5>
+<p>Given the considerable number of countries of citizenship in the data
+set, we decided to group country of citizenship into four categories
+based on the number of observations included in the data: Mexico,
+Central America, South America, and Caribbean and Other, where Other is
+inclusive of all other nationalities (not only from Latin America) with
+few observations.</p>
+<p>The classification of criminality followed that already provided by
+ICE: Convicted Criminal, Pending Criminal Charges, and Other Immigration
+Violator. Finally, given our interest in changes in detention patterns
+around the start of Trump’s second presidential term, we divided our
+observations into two periods: before and after the start of his term on
+January 20, 2025.</p>
+</div>
 </div>
 </div>
 </div>
 <div id="exploratory-analysis" class="section level2">
-<h2>Exploratory Analysis</h2>
-<div class="placeholder">
-<b>Coming soon</b>
+<h2>6. Exploratory Analysis</h2>
+<p>With the detention data, we mapped detention centers across the
+United States and tracked how the number of people detained changed by
+month between October 2022 and July 2026. We also examined the
+characteristics of people detained: age, sex, and country of
+citizenship, which show which groups are most affected by detention, and
+criminal record, since the literature showed that ICE enforcement has
+shifted toward people without criminal convictions.</p>
+<p>We combined these views in the four panels of Interactive Trends.
+Together, they show where detention centers are located, each facility’s
+average daily population, the number of new book-ins each month, and how
+the characteristics of people detained changed over time. A full guide
+to Interactive Trends is available on our <a href="part1.html">Part 1
+page</a>.</p>
+<div id="part-1-preliminary-findings-of-exploration"
+class="section level3">
+<h3>6.1. Part 1: Preliminary Findings of Exploration</h3>
+<p>Our visualizations showed several key trends. Detention grew
+substantially over the study period (Figure 1). ICE held about 27,848
+people on an average day in October 2022 and 64,547 in July 2026.
+Monthly book-ins more than doubled after January 2025, rising from
+21,648 in January 2025 to 45,439 in July 2026.</p>
+<pre class="r"><code>national |&gt;
+  select(month, `People Held on an Average Day` = total_adp,
+         `People Newly Booked In During the Month` = book_ins) |&gt;
+  pivot_longer(-month, names_to = &quot;measure&quot;, values_to = &quot;value&quot;) |&gt;
+  ggplot(aes(month, value)) +
+  after_policy + policy_line +
+  geom_line(color = navy, linewidth = 0.9) +
+  geom_point(color = navy, size = 1.2) +
+  facet_wrap(~measure, ncol = 1, scales = &quot;free_y&quot;) +
+  scale_y_continuous(labels = scales::comma, limits = c(0, NA)) +
+  scale_x_date(date_breaks = &quot;6 months&quot;, date_labels = &quot;%b %Y&quot;) +
+  labs(x = NULL, y = NULL,
+       title = &quot;ICE Detention Grew Sharply After January 2025&quot;,
+       subtitle = &quot;Monthly Totals, October 2022 to July 2026. Shaded Area: After January 20, 2025.&quot;) +
+  theme_site()</code></pre>
+<p><img src="report_files/figure-html/fig-1-1.png" alt="" width="1350" style="display: block; margin: auto;" /></p>
+<p class="fig-cap">
+<b>Figure 1.</b> People held in ICE detention on an average day (top)
+and people newly booked into detention each month (bottom), October 2022
+to July 2026. The shaded area marks the period after January 20, 2025.
+</p>
+<p>The characteristics of people detained changed as well (Figure 2).
+The share of women fell from 22% to 11% and the mean age rose from
+around 32 to 35 years. The share of people with no criminal conviction
+fell from 77.5% in October 2022 to a low 55.3% in April 2025. This was
+then followed by a rise to 73.3% by July 2026.</p>
+<pre class="r"><code>bind_rows(
+  composition |&gt; filter(category == &quot;No conviction&quot;) |&gt;
+    transmute(month, measure = &quot;No Criminal Conviction (%)&quot;, value = pct),
+  composition |&gt; filter(category == &quot;Female&quot;) |&gt;
+    transmute(month, measure = &quot;Female (%)&quot;, value = pct),
+  national |&gt; transmute(month, measure = &quot;Mean Age (Years)&quot;, value = mean_age)
+) |&gt;
+  mutate(measure = factor(measure, levels = c(&quot;No Criminal Conviction (%)&quot;, &quot;Female (%)&quot;, &quot;Mean Age (Years)&quot;))) |&gt;
+  ggplot(aes(month, value)) +
+  after_policy + policy_line +
+  geom_line(color = navy, linewidth = 0.9) +
+  facet_wrap(~measure, nrow = 1, scales = &quot;free_y&quot;) +
+  scale_x_date(date_breaks = &quot;1 year&quot;, date_labels = &quot;%Y&quot;) +
+  labs(x = NULL, y = NULL,
+       title = &quot;The Makeup of People Booked Into Detention Also Changed&quot;,
+       subtitle = &quot;Among People Newly Booked Into Detention Each Month&quot;) +
+  theme_site(11)</code></pre>
+<p><img src="report_files/figure-html/fig-2-1.png" alt="" width="1500" style="display: block; margin: auto;" /></p>
+<p class="fig-cap">
+<b>Figure 2.</b> Share of people with no criminal conviction, share of
+women, and mean age among people newly booked into detention each month.
+The shaded area marks the period after January 20, 2025.
+</p>
+<p>Mexican citizens were the largest group, and their share rose from
+18% of book-ins in October 2022 to 40% in July 2026 (Figure 3).</p>
+<pre class="r"><code>country |&gt;
+  ggplot(aes(month, pct)) +
+  after_policy + policy_line +
+  geom_area(fill = navy, alpha = 0.12) +
+  geom_line(color = navy, linewidth = 0.7) +
+  facet_wrap(~country, ncol = 4, scales = &quot;free_y&quot;) +
+  scale_x_date(date_breaks = &quot;1 year&quot;, date_labels = &quot;%Y&quot;) +
+  scale_y_continuous(labels = function(x) paste0(x, &quot;%&quot;), limits = c(0, NA)) +
+  labs(x = NULL, y = NULL,
+       title = &quot;Share of Monthly Book-Ins by Country of Citizenship&quot;,
+       subtitle = &quot;Top 10 Countries Over the Whole Study Period, Plus All Others Labeled as Other&quot;) +
+  theme_site(10.5)</code></pre>
+<p><img src="report_files/figure-html/fig-3-1.png" alt="" width="1500" style="display: block; margin: auto;" /></p>
+<p class="fig-cap">
+<b>Figure 3.</b> Share of monthly book-ins by country of citizenship.
+Each panel has its own scale.
+</p>
+<p>Finally, comparing snapshots of our interactive map, there were many
+more detention facilities in use in July 2026 than in October 2022 (291
+compared with 142), and many held more people, as shown by the larger
+circles (Figure 4).</p>
+<pre class="r"><code>states &lt;- map_data(&quot;state&quot;)
+snap &lt;- facility |&gt;
+  filter(month %in% c(first_m, last_m),
+         longitude &gt; -125, longitude &lt; -66, latitude &gt; 24, latitude &lt; 50) |&gt;   # contiguous U.S.
+  mutate(month_label = factor(month_label, levels = c(lab(first_m), lab(last_m))))
+
+ggplot() +
+  geom_polygon(data = states, aes(long, lat, group = group),
+               fill = &quot;#efebe3&quot;, color = &quot;white&quot;, linewidth = 0.3) +
+  geom_point(data = snap |&gt; arrange(desc(adp)),
+             aes(longitude, latitude, size = adp),
+             color = navy, alpha = 0.45, stroke = 0) +
+  scale_size_area(max_size = 11, breaks = c(250, 1000, 2000), labels = scales::comma,
+                  name = &quot;People Held on\nan Average Day&quot;) +
+  coord_quickmap() +
+  facet_wrap(~month_label) +
+  labs(title = &quot;Detention Facilities and Their Average Daily Population&quot;,
+       subtitle = &quot;Contiguous United States. Same Circle Scale in Both Months.&quot;) +
+  theme_void(base_size = 11) +
+  theme(plot.title = element_text(face = &quot;bold&quot;, color = navy, size = 13),
+        plot.subtitle = element_text(color = muted, margin = margin(b = 8)),
+        strip.text = element_text(face = &quot;bold&quot;, color = navy, size = 12),
+        legend.title = element_text(color = muted, size = 9),
+        plot.background = element_rect(fill = &quot;white&quot;, color = NA))</code></pre>
+<p><img src="report_files/figure-html/fig-4-1.png" alt="" width="1500" style="display: block; margin: auto;" /></p>
+<p class="fig-cap">
+<b>Figure 4.</b> ICE detention facilities in the contiguous United
+States in October 2022 and July 2026. Circle size shows each facility’s
+average daily population.
+</p>
+<p>These patterns prompted us to look beyond who was being booked into
+detention and ask what happens afterward, specifically, who is held for
+prolonged periods.</p>
+</div>
+<div
+id="part-2-logistic-regression-pre-modeling-exploratory-data-analysis"
+class="section level3">
+<h3>6.2. Part 2: Logistic Regression Pre-Modeling Exploratory Data
+Analysis</h3>
+<p>Detention length was strongly right skewed as a result of most stays
+being short, but many people were held much longer. News coverage often
+stops once someone is detained, so we wanted to understand what happens
+after they are gone, and specifically which characteristics are
+associated with longer detention.</p>
+<p>Before modeling, we compared the mean and median length of stay and
+the share of stays lasting 90 days or more across ICE criminality
+classifications, before and after January 20, 2025 (Tables 3 and 4).</p>
+<p class="tab-cap">
+<b>Table 3.</b> Length of stay and prolonged detention by ICE
+criminality classification.
+</p>
+<pre class="r"><code>r$eda |&gt;
+  mutate(criminality = factor(criminality,
+                              levels = c(&quot;Other Immigration Violator&quot;, &quot;Convicted Criminal&quot;, &quot;Pending Charges&quot;),
+                              labels = c(&quot;Other Immigration Violator&quot;, &quot;Convicted Criminal&quot;, &quot;Pending Criminal Charges&quot;))) |&gt;
+  arrange(criminality) |&gt;
+  knitr::kable(
+    col.names = c(&quot;Criminality Classification&quot;, &quot;Detention Stays (n)&quot;, &quot;Mean Days&quot;, &quot;Median Days&quot;, &quot;Prolonged Detention (%)&quot;),
+    digits = 1, format.args = list(big.mark = &quot;,&quot;), align = &quot;lcccc&quot;)</code></pre>
+<table>
+<colgroup>
+<col width="27%" />
+<col width="21%" />
+<col width="11%" />
+<col width="13%" />
+<col width="25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Criminality Classification</th>
+<th align="center">Detention Stays (n)</th>
+<th align="center">Mean Days</th>
+<th align="center">Median Days</th>
+<th align="center">Prolonged Detention (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Other Immigration Violator</td>
+<td align="center">266,951</td>
+<td align="center">50.3</td>
+<td align="center">29.9</td>
+<td align="center">14.1</td>
+</tr>
+<tr class="even">
+<td align="left">Convicted Criminal</td>
+<td align="center">134,747</td>
+<td align="center">47.8</td>
+<td align="center">20.7</td>
+<td align="center">15.5</td>
+</tr>
+<tr class="odd">
+<td align="left">Pending Criminal Charges</td>
+<td align="center">76,009</td>
+<td align="center">54.0</td>
+<td align="center">33.6</td>
+<td align="center">19.2</td>
+</tr>
+</tbody>
+</table>
+<p class="tab-cap">
+<b>Table 4.</b> Length of stay and prolonged detention by period of
+admission.
+</p>
+<pre class="r"><code>r$eda_trump |&gt;
+  mutate(trump = if_else(trump == &quot;pre_trump_admin&quot;, &quot;Before Trump&#39;s second term&quot;, &quot;During Trump&#39;s second term&quot;)) |&gt;
+  knitr::kable(
+    col.names = c(&quot;Admission Period&quot;, &quot;Detention Stays (n)&quot;, &quot;Mean Days&quot;, &quot;Median Days&quot;, &quot;Prolonged Detention (%)&quot;),
+    digits = 1, format.args = list(big.mark = &quot;,&quot;), align = &quot;lcccc&quot;)</code></pre>
+<table>
+<colgroup>
+<col width="27%" />
+<col width="21%" />
+<col width="11%" />
+<col width="13%" />
+<col width="25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Admission Period</th>
+<th align="center">Detention Stays (n)</th>
+<th align="center">Mean Days</th>
+<th align="center">Median Days</th>
+<th align="center">Prolonged Detention (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Before Trump’s second term</td>
+<td align="center">311,013</td>
+<td align="center">50.3</td>
+<td align="center">28.1</td>
+<td align="center">13.6</td>
+</tr>
+<tr class="even">
+<td align="left">During Trump’s second term</td>
+<td align="center">166,694</td>
+<td align="center">50.0</td>
+<td align="center">27.9</td>
+<td align="center">18.4</td>
+</tr>
+</tbody>
+</table>
+<p class="tab-note">
+Note: Prolonged detention is 90 days or more. Both tables summarize
+477,707 detention stays. For people still detained on March 10, 2026,
+days are counted only up to that date, so mean and median days are lower
+bounds, especially for stays that began during Trump’s second term,
+which could be followed for a shorter time.
+</p>
+<p>Prolonged detention was most common among people with pending
+criminal charges (19.2%), followed by people with convictions (15.5%)
+and other immigration violators (14.1%). After January 20, 2025, the
+mean and median length of stay appear nearly unchanged, but this is
+largely an artifact of censoring: people booked in later could be
+followed for less time, and the stays of people still detained on March
+10, 2026 are cut off at that date, so their mean and median days are
+underestimated. The share of prolonged detention does not have this
+problem, because everyone in the sample could be followed for at least
+90 days, and it rose from 13.6% to 18.4%. Due to this pattern, we
+modeled prolonged detention as a binary outcome rather than predicting
+the exact number of days.</p>
 </div>
 </div>
-<div id="additional-analysis" class="section level2">
-<h2>Additional Analysis</h2>
-<div class="placeholder">
-<b>Coming soon</b>
+<div id="additional-statistical-analysis-logistic-regression"
+class="section level2">
+<h2>7. Additional Statistical Analysis: Logistic Regression</h2>
+<div id="defining-prolonged-detention" class="section level3">
+<h3>7.1. Defining Prolonged Detention</h3>
+<p>To explore characteristics related to detention duration, we created
+a binary outcome variable—prolonged (90 days or more) vs. non-prolonged
+(less than 90 days) detention time. We dichotomized our outcome to
+perform logistic regression and evaluate the odds of prolonged
+detention, rather than directly modeling the number of days someone is
+detained. This decision was informed by our EDA, which revealed
+differences in the proportion of prolonged detention stays that were
+previously not apparent. To make the results more interpretable to the
+general population who may not be familiar with “odds”, we used an
+inverse logit function to transform the model’s estimated log-odds into
+predicted probability of prolonged detention.</p>
+<p>The decision to select the 90-day threshold was informed by the
+current statutory removal period established under Section 241(a)(1) of
+the Immigration and Nationality Act (8 U.S.C. § 1231(a)(1); Detention
+and Removal of Aliens Ordered Removed, 2025) and the current average
+detention length of approximately 50 days in our sample. While the
+Statute does not set a hard limit on detention duration, it serves as a
+word-of-mouth benchmark for many immigration processes (R.P., personal
+communication, December 12, 2026), as we confirm through our personal
+experiences. Given that our interest as public health professionals is
+more focused on the health effects of prolonged detention and the
+wellbeing of the detainee (Essex et al., 2022; Saadi et al., 2025)
+rather than the intricacies of each legal case, we selected the 90-day
+mark as a threshold to operationalize our analysis considering that it
+is well above the detention duration average and grounded in the
+statutory law.</p>
+</div>
+<div id="selecting-the-predictors" class="section level3">
+<h3>7.2. Selecting the Predictors</h3>
+<p>We focused on individual demographic characteristics such as age,
+sex, country of citizenship, criminality, and admission period (before
+vs. after the start of the current Trump administration). We originally
+considered including race and ICE’s Area of Responsibility (AOR) in our
+model. However, detainees are often transferred between AORs, and with
+each transfer, responsibility for managing the detainee switches,
+creating uncontrollable variability that would have been difficult to
+capture in our model.</p>
+</div>
+<div id="population-regression-functions" class="section level3">
+<h3>7.3. Population Regression Functions</h3>
+<p>We fitted a multivariable logistic regression model to assess the
+association between prolonged detention and our predictors of interest.
+As mentioned earlier, age was the only continuous variable, while all
+others (sex, country of citizenship, criminality, and admission under
+Trump) were categorical. Exclusively for the sake of analysis
+reproduction, without claiming mathematical proof, we constructed the
+following Population Regression Function (PRF) of our proposed model
+below:</p>
+<p><span class="math display">\[
+\log\left[\frac{P(Y_i = 1)}{1 - P(Y_i = 1)}\right] = \beta_0 +
+\beta_1\,\text{Age}_i + \beta_2\,\text{Sex}_i +
+\beta_3\,\text{Citizenship}_i + \beta_4\,\text{Criminality}_i +
+\beta_5\,\text{Period}_i
+\]</span></p>
+<p>where <span class="math inline">\(Y_i = 1\)</span> if detention stay
+<span class="math inline">\(i\)</span> lasted 90 days or more and <span
+class="math inline">\(Y_i = 0\)</span> otherwise. The expanded PRF
+including the categorical predictors, omitting their corresponding
+reference category, is the following:</p>
+<p><span class="math display">\[
+\begin{aligned}
+\log\left[\frac{P(Y_i = 1)}{1 - P(Y_i = 1)}\right] = \beta_0 &amp; +
+\beta_1\,\frac{\text{Age}_i}{10} + \beta_2\,\text{Female}_i \\
+&amp; + \beta_3\,\text{Central America}_i + \beta_4\,\text{South
+America}_i + \beta_5\,\text{Caribbean and Other}_i \\
+&amp; + \beta_6\,\text{Convicted Criminal}_i + \beta_7\,\text{Pending
+Charges}_i + \beta_8\,\text{Post-Trump}_i
+\end{aligned}
+\]</span></p>
+<p>Each group term equals 1 if it applies to the stay and 0 otherwise.
+The reference groups are male, Mexico, other immigration violator, and
+admission before January 20, 2025, and age is entered in 10-year
+units.</p>
+</div>
+<div id="regression-results" class="section level3">
+<h3>7.4. Regression Results</h3>
+<p>Figure 5 and Table 5 show the adjusted odds ratios from the full
+model. After adjusting for age, sex, country of citizenship, and
+criminality, people booked in on or after January 20, 2025 had 1.52
+times the odds of prolonged detention compared with people booked in
+before (95% CI: 1.49 to 1.55). Without any covariates, the odds ratio
+for the policy period was 1.44 (95% CI: 1.41 to 1.47), and across all 16
+combinations of covariates it ranged from 1.32 to 1.86. The estimate
+increased most when country of citizenship was added: in the testing
+data, Mexican citizens made up 23% of stays before January 20, 2025 and
+38% after, and they had the lowest odds of prolonged detention.</p>
+<pre class="r"><code>full |&gt;
+  mutate(label = factor(label, levels = rev(term_info$label)),
+         is_policy = term == &quot;trumppost_trump_admin&quot;) |&gt;
+  ggplot(aes(x = odds_ratio, y = label, color = is_policy)) +
+  geom_vline(xintercept = 1, linetype = &quot;dashed&quot;, color = &quot;#878787&quot;) +
+  geom_errorbarh(aes(xmin = conf_low, xmax = conf_high), height = 0.25, linewidth = 0.8) +
+  geom_point(size = 3) +
+  geom_text(aes(label = sprintf(&quot;%.2f&quot;, odds_ratio)), nudge_y = 0.32, size = 3.4, show.legend = FALSE) +
+  scale_x_log10(breaks = c(0.5, 0.75, 1, 1.5, 2, 3, 5, 10),
+                labels = c(&quot;0.5&quot;, &quot;0.75&quot;, &quot;1&quot;, &quot;1.5&quot;, &quot;2&quot;, &quot;3&quot;, &quot;5&quot;, &quot;10&quot;), limits = c(0.5, 12)) +
+  scale_color_manual(values = c(`TRUE` = brass, `FALSE` = navy), guide = &quot;none&quot;) +
+  labs(x = &quot;Odds Ratio (Log Scale)&quot;, y = NULL,
+       title = &quot;Odds Ratios for Prolonged Detention (90 Days or More)&quot;,
+       subtitle = &quot;Full Model With All Predictors&quot;) +
+  theme_site()</code></pre>
+<p><img src="report_files/figure-html/fig-5-1.png" alt="" width="1350" style="display: block; margin: auto;" /></p>
+<p class="fig-cap">
+<b>Figure 5.</b> Adjusted odds ratios and 95% confidence intervals for
+prolonged detention (90 days or more) from the full model. Reference
+groups: pre-Trump administration, male, Mexico, and other immigration
+violator.
+</p>
+<p class="tab-cap">
+<b>Table 5.</b> Adjusted odds ratios for prolonged detention from the
+full model.
+</p>
+<pre class="r"><code>full |&gt;
+  mutate(label = factor(label, levels = term_info$label),
+         `Odds Ratio (95% CI)` = sprintf(&quot;%.2f (%.2f to %.2f)&quot;, odds_ratio, conf_low, conf_high),
+         `p-value` = if_else(p.value &lt; 0.001, &quot;&lt; 0.001&quot;, sprintf(&quot;%.3f&quot;, p.value))) |&gt;
+  arrange(label) |&gt;
+  select(Predictor = group, Level = label, `Odds Ratio (95% CI)`, `p-value`) |&gt;
+  knitr::kable(align = &quot;llcc&quot;)</code></pre>
+<table>
+<colgroup>
+<col width="29%" />
+<col width="32%" />
+<col width="26%" />
+<col width="11%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Predictor</th>
+<th align="left">Level</th>
+<th align="center">Odds Ratio (95% CI)</th>
+<th align="center">p-value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Policy Period</td>
+<td align="left">Post-Trump Administration</td>
+<td align="center">1.52 (1.49 to 1.55)</td>
+<td align="center">&lt; 0.001</td>
+</tr>
+<tr class="even">
+<td align="left">Age</td>
+<td align="left">Age (per 10 Years)</td>
+<td align="center">1.09 (1.08 to 1.10)</td>
+<td align="center">&lt; 0.001</td>
+</tr>
+<tr class="odd">
+<td align="left">Sex</td>
+<td align="left">Female</td>
+<td align="center">0.78 (0.76 to 0.80)</td>
+<td align="center">&lt; 0.001</td>
+</tr>
+<tr class="even">
+<td align="left">Country of Citizenship</td>
+<td align="left">Central America</td>
+<td align="center">2.21 (2.15 to 2.28)</td>
+<td align="center">&lt; 0.001</td>
+</tr>
+<tr class="odd">
+<td align="left">Country of Citizenship</td>
+<td align="left">South America</td>
+<td align="center">3.26 (3.16 to 3.37)</td>
+<td align="center">&lt; 0.001</td>
+</tr>
+<tr class="even">
+<td align="left">Country of Citizenship</td>
+<td align="left">Caribbean and Other</td>
+<td align="center">8.81 (8.55 to 9.08)</td>
+<td align="center">&lt; 0.001</td>
+</tr>
+<tr class="odd">
+<td align="left">Criminality</td>
+<td align="left">Convicted Criminal</td>
+<td align="center">1.81 (1.76 to 1.85)</td>
+<td align="center">&lt; 0.001</td>
+</tr>
+<tr class="even">
+<td align="left">Criminality</td>
+<td align="left">Pending Charges</td>
+<td align="center">1.97 (1.92 to 2.03)</td>
+<td align="center">&lt; 0.001</td>
+</tr>
+</tbody>
+</table>
+<p class="tab-note">
+Note: Reference groups are pre-Trump administration, male, Mexico, and
+other immigration violator. Models were fit on the training data
+(382,065 stays).
+</p>
+<p>Compared with Mexican citizens, the odds of prolonged detention were
+8.8 times higher for the Caribbean and Other group, 3.3 times higher for
+South American citizens, and 2.2 times higher for Central American
+citizens. People with criminal convictions (OR 1.81) or pending charges
+(OR 1.97) had higher odds than other immigration violators, women had
+lower odds than men (OR 0.78), and the odds rose slightly with age (OR
+1.09 per 10 years). These are associations, not causal effects.</p>
+</div>
+<div id="evaluation-of-predictive-performance" class="section level3">
+<h3>7.5. Evaluation of Predictive Performance</h3>
+<p>To assess our model’s predictive performance, we randomly split our
+analytical dataset into training and testing sets, following a similar
+approach to the cross-validation methodology covered in the course. This
+allowed us to test the predictive performance of our model on
+observations it had not previously seen. We fitted the regression model
+to the training data and obtained probabilities of prolonged detention
+for the test observations. We then used the Root Mean Square Error
+(RMSE) to evaluate predictive performance and compared it to a baseline
+model with no covariates (i.e., all observations have the same
+probability of prolonged detention), a model including only the Trump
+covariate, and our full model. To check that the comparison was stable,
+we repeated the random 80/20 split 100 times and calculated the RMSE of
+each model in every split (Figure 6).</p>
+<pre class="r"><code>r$cv_rmse |&gt;
+  ggplot(aes(x = model, y = rmse, fill = model)) +
+  geom_violin(alpha = 0.6, color = navy, linewidth = 0.4) +
+  geom_boxplot(width = 0.08, fill = &quot;white&quot;, outlier.shape = NA, color = navy) +
+  scale_fill_manual(values = c(&quot;Baseline&quot; = &quot;#b3b3b3&quot;, &quot;Policy Only&quot; = brass, &quot;Full Model&quot; = navy), guide = &quot;none&quot;) +
+  labs(x = &quot;Regression Model&quot;, y = &quot;Root Mean Squared Error (RMSE)&quot;,
+       title = &quot;Prediction Error by Model&quot;,
+       subtitle = &quot;RMSE Across 100 Cross-Validation Splits. Lower Is Better.&quot;) +
+  theme_site()</code></pre>
+<p><img src="report_files/figure-html/fig-6-1.png" alt="" width="1200" style="display: block; margin: auto;" /></p>
+<p class="fig-cap">
+<b>Figure 6.</b> RMSE of the baseline, policy-only, and full models
+across 100 random training and testing splits.
+</p>
+<p>The violin plot shows the RMSE distribution for three models: the
+baseline without covariates, the policy-only model (only pre/post Trump
+included as a covariate), and the full model with all covariates. While
+the baseline and policy-only distributions were quite similar, with mean
+RMSE values of about 0.36, the full model was lower with a mean RMSE
+value of about 0.344, and it had the lowest RMSE in every one of the 100
+splits. This shows that the full model performs better than both the
+baseline and policy-only models.</p>
+</div>
+<div id="preparation-of-interactive-regression" class="section level3">
+<h3>7.6. Preparation of Interactive Regression</h3>
+<p>To let users see how each covariate in our model affects the
+predicted probability of prolonged detention, we created Interactive
+Regression, an interactive Shiny app that shows these probabilities
+across different population characteristics and before vs. after the
+Trump period. We saved summarized results so Interactive Regression can
+display comparisons without loading the original detention data or
+re-fitting a regression every time a user interacts with the
+platform.</p>
 </div>
 </div>
 <div id="discussion" class="section level2">
-<h2>Discussion</h2>
-<div id="main-findings" class="section level3">
-<h3>Main Findings</h3>
-<div class="placeholder">
-<b>Coming soon</b>
-</div>
-</div>
+<h2>8. Discussion</h2>
+<p>From our results observed in our exploratory data analysis and by
+navigating the Shiny apps we built we emphasize some noticeable
+findings. To start, ICE detention expanded rapidly after January 2025.
+More specifically, we saw that the national average of total individuals
+detained in the US rose from 38,347 in December 2024 to a peak of 69,119
+in January 2026. Alongside this increase, the number of facilities in
+use roughly doubled. These findings match our motivations to carry out
+this project and existing reports of record detention levels due to
+increased funding (Chishti &amp; Lacarte, 2025; TRAC Immigration,
+2026).</p>
+<p>Most individuals detained had no criminal conviction, which remained
+consistent both before and after January 2025. At the start of the
+observation period, 77% of those detained had no conviction. Then, this
+proportion dipped to 55.3% in April 2025. Following April 2025 and
+through the end of the observation period, the share with no conviction
+rose to 73%, which is very similar to starting levels. Since the trend
+of conviction rate stayed relatively consistent over time other than a
+dip in April 2025, this is different from what we expected. Based on our
+literature analysis from the motivation, we anticipated a steady decline
+in conviction rates of individuals who were detained (East et al.,
+2026). Although book-ins and arrests are often used interchangeably, the
+difference between them may explain the discrepancy as not all
+individuals who are arrested are booked into a detention facility
+(Office of Homeland Security Statistics, n.d.).</p>
+<p>After January 2025, the demographics composition of detainees
+changed. In general, individuals booked into detention were older, more
+likely to be men, and more likely to be Mexican or Guatemalan citizens.
+Using Interactive Trends, in December 2024, the mean age of those
+detained was 32.3 years, 82% were male, and 25% of those detained were
+Mexican citizens and 10% were from Guatemalan citizens. In February
+2025, the mean age of those detained rose to 34.9 years, 90% were male,
+and 38% were Mexican citizens and 12% were Guatemalan citizens. These
+changes highlight how detainee demographics may have been affected by
+the expansion of immigration arrest and detention policies.</p>
+<p>Regarding our outcome of interest, prolonged detention became more
+common among stays that began on or after January 20, 2025, even after
+accounting for age, sex, country of citizenship, and criminality. Before
+January 20, 2025, people with pending charges or convictions were the
+most likely to be held this long (18.4% and 14.8%, compared with 12.6%
+for other immigration violators); afterward, people detained only for
+immigration violations, with no conviction or pending charges, were
+about as likely as those with pending charges (19.2% and 19.4%). These
+are unadjusted shares in the testing data.</p>
+<p>Remarkably, citizenship was the strongest predictor of prolonged
+detention. Mexican citizens had the lowest odds of prolonged detention,
+and citizens from the Caribbean and Other category had the highest.</p>
 <div id="limitations" class="section level3">
 <h3>Limitations</h3>
-<div class="placeholder">
-<b>Coming soon</b>
-</div>
+<p>Our analysis relies on detention records that were released through
+FOIA requests and litigation, so we can only study the data ICE has made
+available. Some fields were withheld or incomplete, and we cannot
+confirm that the released records cover every detention. Due to
+significant media pushback, ICE may have removed data points in hopes of
+improving public perception. Similarly, the data focuses only on those
+whom ICE already detains, but a significant amount of brutality
+surrounding ICE comes from the process of detaining individuals.
+Although it would have been interesting to focus on arrests themselves
+and analyze where this violence comes from, all individuals in the
+dataset have already been detained, and we are unable to look at those
+susceptible to arrest.</p>
+<p>Additionally, our regression model was limited to the variables and
+characteristics depicted in our data. Other factors, such as legal
+representation, facility characteristics, or variations in judgment
+proceedings, may affect the prolonged stay outcome. Lastly, given the
+limitations and the observational nature of our study, causality cannot
+be established.</p>
 </div>
 <div id="conclusion" class="section level3">
 <h3>Conclusion</h3>
-<div class="placeholder">
-<b>Coming soon</b>
+<p>This project aimed to look beyond what the headlines surrounding ICE
+activity tell us. While records from this administration may not fully
+capture detainees’ lived experiences, they allow us to identify data
+patterns and raise questions about those experiences. We see our work as
+a productive way to shed light on these communities through Data
+Science. Ultimately, we wish to reinforce the idea that someone’s story
+does not end at detention.</p>
 </div>
+</div>
+<div id="references" class="section level2">
+<h2>References</h2>
+<div class="references">
+<p>Blair, G., Hausman, D., &amp; Neff, P. (2026, September 18). <em>ICE
+core data codebook</em>. Deportation Data Project. <a
+href="https://deportationdata.org/docs/ice/codebook.html"
+class="uri">https://deportationdata.org/docs/ice/codebook.html</a></p>
+<p>Cancian, M., Cantu, N., Howard, L., Powell, E., Snider, E., &amp;
+Watson, T. (2026, December 9). <em>How many children are affected by
+parental immigrant detention?</em> Brookings. <a
+href="https://www.brookings.edu/articles/how-many-children-are-affected-by-parental-immigrant-detention-2/"
+class="uri">https://www.brookings.edu/articles/how-many-children-are-affected-by-parental-immigrant-detention-2/</a></p>
+<p>Chishti, M., &amp; Lacarte, V. (2025, October 29). <em>U.S. immigrant
+detention grows to record heights under Trump administration</em>.
+Migration Policy Institute. <a
+href="https://www.migrationpolicy.org/journal/policy-beat/us-immigrant-detention-grows-record-heights-under-trump-administration"
+class="uri">https://www.migrationpolicy.org/journal/policy-beat/us-immigrant-detention-grows-record-heights-under-trump-administration</a></p>
+<p>Deportation Data Project. (n.d.). <em>Deportation Data Project</em>.
+Retrieved December 12, 2026, from <a href="https://deportationdata.org/"
+class="uri">https://deportationdata.org/</a></p>
+<p>Detention and removal of aliens ordered removed, 8 U.S.C. § 1231
+(2025). <a href="https://www.law.cornell.edu/uscode/text/8/1231"
+class="uri">https://www.law.cornell.edu/uscode/text/8/1231</a></p>
+<p>East, C. N., Patler, C., &amp; Cox, E. (2026). ICE arrests,
+2015–2026: Variation in targeting, method, and geography.
+<em>Proceedings of the National Academy of Sciences, 123</em>(31),
+e2618096123. <a href="https://doi.org/10.1073/pnas.2618096123"
+class="uri">https://doi.org/10.1073/pnas.2618096123</a></p>
+<p>Ernsthausen, J., Ariza, M., Funk, M., Rosenberg, M., &amp; Sandoval,
+G. (2026, March 23). <em>Trump has detained the parents of more than
+11,000 U.S. citizen kids</em>. ProPublica. <a
+href="https://www.propublica.org/article/trump-family-deportations-ice-citizen-kids"
+class="uri">https://www.propublica.org/article/trump-family-deportations-ice-citizen-kids</a></p>
+<p>Essex, R., Kalocsányiová, E., Young, P., &amp; McCrone, P. (2022).
+Psychological distress in Australian onshore and offshore immigration
+detention centres from 2014–2018. <em>Journal of Immigrant and Minority
+Health, 24</em>(4), 868–874. <a
+href="https://doi.org/10.1007/s10903-022-01335-7"
+class="uri">https://doi.org/10.1007/s10903-022-01335-7</a></p>
+<p>Kaste, M. (2026, March 26). The human and financial costs rack up as
+immigration detention expands [Radio broadcast]. In <em>Morning
+Edition</em>. NPR. <a
+href="https://www.npr.org/2026/03/26/nx-s1-5742745/ice-immigration-detention-costs-economy"
+class="uri">https://www.npr.org/2026/03/26/nx-s1-5742745/ice-immigration-detention-costs-economy</a></p>
+<p>Kerwin, D. (2026). The Trump administration’s migration-related
+policies: Causes, effects, and future. <em>Journal on Migration and
+Human Security, 14</em>(4), 251–285. <a
+href="https://doi.org/10.1177/23315024261494949"
+class="uri">https://doi.org/10.1177/23315024261494949</a></p>
+<p>Office of Homeland Security Statistics. (n.d.). <em>ICE
+detentions</em>. U.S. Department of Homeland Security. Retrieved
+December 11, 2026, from <a
+href="https://ohss.dhs.gov/khsm/ice-detentions"
+class="uri">https://ohss.dhs.gov/khsm/ice-detentions</a></p>
+<p>Ryo, E., &amp; Peacock, I. (2018, December). <em>The landscape of
+immigration detention in the United States</em>. American Immigration
+Council. <a
+href="https://www.americanimmigrationcouncil.org/report/landscape-immigration-detention-united-states/"
+class="uri">https://www.americanimmigrationcouncil.org/report/landscape-immigration-detention-united-states/</a></p>
+<p>Saadi, A., Patler, C., &amp; Langer, P. (2025). Duration in
+immigration detention and health harms. <em>JAMA Network Open,
+8</em>(1), Article e2456164. <a
+href="https://doi.org/10.1001/jamanetworkopen.2024.56164"
+class="uri">https://doi.org/10.1001/jamanetworkopen.2024.56164</a></p>
+<p>Transactional Records Access Clearinghouse. (n.d.). <em>Immigration
+detention quick facts</em>. Retrieved December 12, 2026, from <a
+href="https://tracreports.org/immigration/quickfacts/"
+class="uri">https://tracreports.org/immigration/quickfacts/</a></p>
+<p>von Werthern, M., Robjant, K., Chui, Z., Schon, R., Ottisova, L.,
+Mason, C., &amp; Katona, C. (2018). The impact of immigration detention
+on mental health: A systematic review. <em>BMC Psychiatry, 18</em>(1),
+Article 382. <a href="https://doi.org/10.1186/s12888-018-1945-y"
+class="uri">https://doi.org/10.1186/s12888-018-1945-y</a></p>
 </div>
 </div>
 
 <div class="site-footer">
   <div class="footer-title">What Happens After They Are Gone?</div>
   <div>P8105 Data Science I final project, Columbia University Mailman School of Public Health, Fall 2026</div>
-  <div style="margin-top:8px;">
-    Data: <a href="https://deportationdata.org/data/processed/ice.html" target="_blank">Deportation Data Project</a>
-    &nbsp;&middot;&nbsp;
-    Code: <a href="https://github.com/ninaknits/Final_Project.github.io" target="_blank">GitHub repository</a>
-    &nbsp;&middot;&nbsp;
-    <a href="https://wil-cao.shinyapps.io/detainmenttrend/" target="_blank">Interactive dashboard</a>
-  </div>
 </div>
 
 <script>
